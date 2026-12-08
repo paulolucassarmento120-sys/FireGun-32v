@@ -1,4 +1,4 @@
-<title>INDEX.HTML</title>
+<title>FireGun 3D</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:ital,wght@1,800&display=swap">
 <style>
 /* layout: canvas 3D em tela cheia; lobby e HUD como camadas nos cantos. Tema único. */
@@ -180,7 +180,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 <canvas id="c" aria-label="Cena 3D do jogo"></canvas>
 <div id="lobby">
  <div id="perfil"><button id="topoPerfil" aria-label="Perfil"><i id="topoAv"></i><span><b id="nomeTopo"></b><small id="nivelTopo"></small></span></button><span class="selo" id="seloLobby" role="img" aria-label="Verificado" hidden>✓</span><span id="moedas"></span><span id="patente"></span><small id="recorde" hidden></small><button id="cfgLobby" class="ib" aria-label="Configurações"><svg class="ic"><use href="#i-engrenagem"/></svg></button></div>
- <h1 id="marca">INDEX.HTML</h1>
+ <h1 id="marca">FireGun 3D</h1>
  <div id="menu">
   <div id="esq"><button class="mb" id="royal"><svg class="ic"><use href="#i-royal"/></svg>Prêmio Royal</button><button class="mb" id="loja"><svg class="ic"><use href="#i-loja"/></svg>Loja</button><button class="mb" id="ofertas"><svg class="ic"><use href="#i-ofertas"/></svg>Ofertas</button><button class="mb" id="passe"><svg class="ic"><use href="#i-passe"/></svg>Passe da Ilha</button><button class="mb" id="missoes"><svg class="ic"><use href="#i-missoes"/></svg>Missões</button><button class="mb" id="eventos"><svg class="ic"><use href="#i-eventos"/></svg>Eventos</button></div>
   <div id="rodape"><button class="rb" id="abrir"><svg class="ic"><use href="#i-cofre"/></svg>Inventário</button><button class="rb" id="armasBtn"><svg class="ic"><use href="#i-armas"/></svg>Armas</button><button class="rb" id="patentes_btn"><svg class="ic"><use href="#i-medalha"/></svg>Patentes</button><button class="rb" id="emoteLobby" hidden><svg class="ic"><use href="#i-emote"/></svg>Emote</button><button class="rb" id="pedirSelo"><svg class="ic"><use href="#i-chave"/></svg>Resgatar</button></div>
@@ -206,7 +206,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
  <button id="saltar" hidden>Saltar</button>
 </div>
 <button id="telaCheia" class="ib" aria-label="Tela cheia"><svg class="ic"><use href="#i-tela"/></svg></button>
-<div id="carga" hidden><canvas id="cargaFx"></canvas><div id="cargaTxt"><b class="grande">INDEX.HTML</b><div id="cargaBarra"><i></i></div><small id="cargaPct">Carregando…</small></div></div>
+<div id="carga" hidden><canvas id="cargaFx"></canvas><div id="cargaTxt"><b class="grande">FireGun 3D</b><div id="cargaBarra"><i></i></div><small id="cargaPct">Carregando…</small></div></div>
 <div id="flashF"><b id="flashFt"></b></div><div id="toast" hidden></div>
 <div class="p janela" id="royalJ" hidden><div class="col"><b class="grande" style="font-size:24px;color:var(--ouro)">Prêmio Royal</b><div id="royalCorpo"><div id="rodaR"><i id="seta"></i><div id="rodaRi"></div></div><div id="royalLado"><div id="royalDima"></div><button id="royalGira">Girar</button><div id="royalRes" aria-live="polite"></div><small id="royalInfo"></small></div></div><button id="royalFecha">Fechar</button></div></div>
 <div class="p" id="alerta" hidden></div>
@@ -1104,7 +1104,7 @@ function arteBandeira(){
  x.beginPath();x.arc(256,128,62,3.1416,0);x.fill();
  x.fillStyle='#38d6c4';for(const y of[138,158])x.fillRect(176+(y-138),y,160-(y-138)*2,10);
  x.fillStyle='#fff';x.textAlign='center';x.font='italic 800 58px sans-serif';x.fillText(($('nome').value.trim()||'Jogador').toUpperCase(),256,226,470);
- x.fillStyle='#ffc53d';x.font='700 30px sans-serif';x.fillText('INDEX.HTML',256,262);
+ x.fillStyle='#ffc53d';x.font='700 30px sans-serif';x.fillText('FireGun 3D',256,262);
  return c;
 }
 const luzes={};
@@ -1846,7 +1846,7 @@ function renderPerfil(){
    const medalha=vit>=30?'Lenda':vit>=10?'Veterano':vit>=1?'Sobrevivente':'Novato';
    const kd=pj?placar.abatesTot/pj:0,wr=pj?vit/pj:0,top=(placar.hist.length?placar.hist.filter(x=>x.pos<=10).length/placar.hist.length:0);
    const est=!pj?'Recruta':(kd/4>=wr/.3&&kd/4>=top)?'Atirador':(wr/.3>=top?'Vencedor':'Sobrevivente');
-   d.innerHTML=(temSelo()?bannerHTML():'<div class="pfCab"><b class="grande">INDEX.HTML</b></div>')+'<div class="pfId"><button class="avatar" id="pfAv" aria-label="Trocar foto">'+AVATARES[placar.avatar]+'</button><div class="pfInfo"><div id="pfNomeSlot"></div><small>Português · Nv. '+nivelConta()+'</small><small>ID: <b>'+meuId+'</b> <button class="ib" id="pfCopiar" aria-label="Copiar ID">'+ico('copiar')+'</button></small></div><div class="pfTrof">'+ico('trofeu')+'<b>'+vit+'</b></div></div><div class="pfTit">Solo</div><div class="pfRanks"><div>'+emblema(nv)+'<small>'+PATENTES[nv].n+'</small></div><div>'+ico('medalha')+'<small>'+medalha+'</small></div><div>'+ico('raio')+'<small>'+est+'</small></div></div><div class="pfTit">Equipado (toque para trocar)</div><div class="pfSlots" id="pfSlots"></div>';
+   d.innerHTML=(temSelo()?bannerHTML():'<div class="pfCab"><b class="grande">FireGun 3D</b></div>')+'<div class="pfId"><button class="avatar" id="pfAv" aria-label="Trocar foto">'+AVATARES[placar.avatar]+'</button><div class="pfInfo"><div id="pfNomeSlot"></div><small>Português · Nv. '+nivelConta()+'</small><small>ID: <b>'+meuId+'</b> <button class="ib" id="pfCopiar" aria-label="Copiar ID">'+ico('copiar')+'</button></small></div><div class="pfTrof">'+ico('trofeu')+'<b>'+vit+'</b></div></div><div class="pfTit">Solo</div><div class="pfRanks"><div>'+emblema(nv)+'<small>'+PATENTES[nv].n+'</small></div><div>'+ico('medalha')+'<small>'+medalha+'</small></div><div>'+ico('raio')+'<small>'+est+'</small></div></div><div class="pfTit">Equipado (toque para trocar)</div><div class="pfSlots" id="pfSlots"></div>';
    $('pfNomeSlot').append($('nome'));
    $('pfAv').onclick=()=>{placar.avatar=(placar.avatar+1)%AVATARES.length;salvar();mostrarMoedas();$('pfAv').textContent=AVATARES[placar.avatar]};
    $('pfCopiar').onclick=()=>copiar(meuId,$('pfCopiar'));
