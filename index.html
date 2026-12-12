@@ -275,7 +275,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 <div id="fim" hidden><h2 class="grande" id="titulo"></h2><div id="resumo"></div><button id="denovo">Voltar ao lobby</button></div>
 <div class="p" id="erro" hidden></div>
 </div>
-<script src="assets/js/firegun-cloud.js?v=mail-20261212"></script>
+<script src="assets/js/firegun-cloud.js?v=mail-mod-20261212"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -849,7 +849,7 @@ let visual={r:0,c:0,p:0,q:0,k:0,camisa:-1,short:-1,chapeu:-1,estilo:0},avatar,ab
 let placar={partidas:0,vitorias:0},carteira={moedas:300,donas:[0,1,2,3,4,5]},painel='inv',prova=0;
 try{const s=JSON.parse(localStorage.getItem('ui3d'));if(s){visual=Object.assign(visual,s.visual);placar=s.placar;if(s.carteira)carteira=s.carteira;$('nome').value=s.nome}}catch(e){}
 window.__FG_GET_SAVE=()=>({visual,placar,carteira,nome:$('nome').value,meuId});
-window.__FG_LOAD_CLOUD=async()=>{if(!window.FGCloud)return;try{const p=await window.FGCloud.profile();if(!p)return;const d=p.dados;if(d&&typeof d==='object'){if(d.visual)Object.assign(visual,d.visual);if(d.placar)Object.assign(placar,d.placar);if(d.carteira)Object.assign(carteira,d.carteira);if(d.nome)$('nome').value=String(d.nome).slice(0,14);try{localStorage.setItem('ui3d',JSON.stringify(window.__FG_GET_SAVE()))}catch(e){};vestir();fazerPlaca();mostrarMoedas();if(window.FGCloud.token())await window.FGCloud.save();}}catch(e){console.warn('cloud indisponível',e)}};
+window.__FG_LOAD_CLOUD=async()=>{if(!window.FGCloud)return;try{const p=await window.FGCloud.profile();if(!p)return;const d=p.dados;if(d&&typeof d==='object'){if(d.visual)Object.assign(visual,d.visual);if(d.placar)Object.assign(placar,d.placar);if(d.carteira)Object.assign(carteira,d.carteira);if(d.nome)$('nome').value=String(d.nome).slice(0,14);try{localStorage.setItem('ui3d',JSON.stringify(window.__FG_GET_SAVE()))}catch(e){};vestir();fazerPlaca();mostrarMoedas();if(window.FGCloud.token()){await window.FGCloud.save();if(window.__FG_REFRESH_FORCA)await window.__FG_REFRESH_FORCA();}}}catch(e){console.warn('cloud indisponível',e)}};
 const salvar=()=>{try{localStorage.setItem('ui3d',JSON.stringify({visual,placar,carteira,nome:$('nome').value}))}catch(e){};if(window.FGCloud&&window.FGCloud.token())window.FGCloud.save().catch(()=>{});};
 if(!carteira.donas.includes(12))carteira.donas.push(12);
 if(!visual.blocos)Object.assign(visual,{r:12,p:4,c:5,k:0,blocos:true});
@@ -1271,11 +1271,13 @@ window.__FG_REFRESH_MAIL=carregarCorreioSupabase;
 async function enviarCorreio(id,cod){if(window.FGCloud&&FGCloud.token())return FGCloud.sendMail(id,cod);if(!bd)throw new Error('Entre na conta para enviar pelo correio.');const ref=bd.doc('correio/'+id),sn=await ref.get(),v=sn.exists?sn.data():null,lista=(v&&Array.isArray(v.cartas)?v.cartas:[]).slice(-49);lista.push({c:cod,t:Date.now()});await ref.set({cartas:lista})}
 /* arma forçada: o dono escolhe o ID e a arma; o jogador sempre cai com ela até o dono desativar */
 let forca=null,armaForcada=null;
-const receberForca=d=>{armaForcada=(d&&d.ativo&&ARMAS[d.arma])?d.arma:null};
-function aplicarForcada(){if(armaForcada&&ARMAS[armaForcada]){eu.arma=armaForcada;eu.mun=ARMAS[armaForcada].pente;eu.rec=0}}
+const receberForca=d=>{armaForcada=(d&&d.ativo&&ARMAS[d.arma])?d.arma:null;if(armaForcada)aplicarForcada()};
+function aplicarForcada(){if(armaForcada&&ARMAS[armaForcada]){eu.arma=armaForcada;eu.mun=ARMAS[armaForcada].pente;eu.rec=0}};
+window.__FG_REFRESH_FORCA=async()=>{if(!window.FGCloud||!FGCloud.token())return;try{receberForca(await FGCloud.forcedWeapon())}catch(e){console.warn('arma forçada indisponível',e)}};
+window.__FG_REFRESH_FORCA();
 for(const k in ARMAS){const o=document.createElement('option');o.value=k;o.textContent=ARMAS[k].n;$('forcaArma').append(o)}
 function abrirForca(){if(!dono)return;$('modPainel').hidden=true;$('forcaId').value=forca?forca.id:'';if(forca)$('forcaArma').value=forca.arma;$('forcaMsg').textContent=forca?'Ligada: '+forca.id+' cai com '+ARMAS[forca.arma].n+'.':'Desligada.';$('forca').hidden=false}
-async function enviarForca(id,arma,ativo){const pode=rm&&typeof rm.emit=='function';if(!bd&&!pode)throw new Error('sem canal');if(bd)await bd.doc('config/arma_'+id).set({ativo,arma,t:Date.now()});if(pode)try{await rm.emit('forcaarma',{id,arma,ativo})}catch(e){}}
+async function enviarForca(id,arma,ativo){if(window.FGCloud&&FGCloud.token())return FGCloud.setForcedWeapon(id,arma,ativo);const pode=rm&&typeof rm.emit=='function';if(!bd&&!pode)throw new Error('Entre na conta para usar o Mod Menu.');if(bd)await bd.doc('config/arma_'+id).set({ativo,arma,t:Date.now()});if(pode)try{await rm.emit('forcaarma',{id,arma,ativo})}catch(e){}}
 $('forcaForm').addEventListener('submit',async e=>{e.preventDefault();if(!dono)return;const id=limparCodigo($('forcaId').value),arma=$('forcaArma').value,m=t=>{$('forcaMsg').textContent=t};
  if(id.length!==6)return m('O ID tem 6 letras ou números.');
  try{if(forca&&forca.id!==id){await enviarForca(forca.id,forca.arma,false);if(forca.id===meuId)receberForca(null)}await enviarForca(id,arma,true);forca={id,arma};if(id===meuId)receberForca({ativo:true,arma});m('Ligada: o jogador '+id+' sempre cai com '+ARMAS[arma].n+'.')}

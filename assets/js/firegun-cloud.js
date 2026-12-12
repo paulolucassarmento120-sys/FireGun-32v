@@ -47,7 +47,17 @@
     if (!t) throw new Error('Entre na sua conta para abrir cartas.');
     return rpc('ff_abrir_correio', { p_token: t, p_id: Number(id) });
   }
+  async function setForcedWeapon(destino, arma, ativo) {
+    var t = token();
+    if (!t) throw new Error('Entre na sua conta para usar o Mod Menu.');
+    return rpc('ff_configurar_arma_forcada', { p_token: t, p_destino: String(destino || ''), p_arma: String(arma || ''), p_ativo: !!ativo });
+  }
+  async function forcedWeapon() {
+    var t = token();
+    if (!t) return { ativo: false };
+    return rpc('ff_minha_arma_forcada', { p_token: t });
+  }
   async function ranking() { return rpc('ff_ranking', { p_limite: 50 }); }
   async function logout() { var t = token(); if (t) { try { await rpc('ff_sair', { p_token: t }); } catch (e) {} } logoutLocal(); }
-  window.FGCloud = { config: config, rpc: rpc, token: token, profile: profile, login: login, register: register, save: save, sendMail: sendMail, mail: mail, openMail: openMail, ranking: ranking, logout: logout, setToken: setToken, setProfile: setProfile };
+  window.FGCloud = { config: config, rpc: rpc, token: token, profile: profile, login: login, register: register, save: save, sendMail: sendMail, mail: mail, openMail: openMail, setForcedWeapon: setForcedWeapon, forcedWeapon: forcedWeapon, ranking: ranking, logout: logout, setToken: setToken, setProfile: setProfile };
 })();

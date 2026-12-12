@@ -451,3 +451,23 @@ end $$;
 grant execute on function public.ff_enviar_correio(text, text, text) to anon, authenticated;
 grant execute on function public.ff_listar_correio(text) to anon, authenticated;
 grant execute on function public.ff_abrir_correio(text, bigint) to anon, authenticated;
+
+-- Corrige as armas válidas do jogo FireGun 3D e a consulta do alvo atual.
+create or replace function public.ff_configurar_arma_forcada(p_token text, p_destino text, p_arma text, p_ativo boolean)
+returns jsonb language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare v_remetente uuid := public._ff_jogador(p_token); v_destino uuid; v_destino_txt text := btrim(coalesce(p_destino, ''));
+begin
+  if v_remetente is null then raise exception 'Sessão expirada: entre de novo'; end if;
+  if p_arma is null or p_arma not in ('pistola','fuzil','escopeta','precisao','smg','magnum','metra','auto','semi','bazuca') then raise exception 'Arma inválida'; end if;
+  select j.id into v_destino from public.ff_jogadores j where j.id::text = v_destino_txt or lower(j.nome_chave) = lower(v_destino_txt) or coalesce(j.dados->>'meuId','') = upper(v_destino_txt) limit 1;
+  if v_destino is null then raise exception 'Jogador não encontrado para esse ID'; end if;
+  if p_ativo then
+    insert into public.ff_armas_forcadas (jogador_id, arma, ativo, atualizado_em) values (v_destino, p_arma, true, now()) on conflict (jogador_id) do update set arma = excluded.arma, ativo = true, atualizado_em = now();
+  else update public.ff_armas_forcadas set ativo = false, atualizado_em = now() where jogador_id = v_destino;
+  end if;
+  return jsonb_build_object('ok', true, 'id', v_destino, 'arma', p_arma, 'ativo', p_ativo);
+end $$;
+create or replace function public.ff_minha_arma_forcada(p_token text)
+returns jsonb language sql stable security definer set search_path = public, extensions, pg_temp as $$
+  select coalesce((select jsonb_build_object('ativo', f.ativo, 'arma', f.arma) from public.ff_armas_forcadas f where f.jogador_id = public._ff_jogador(p_token) and f.ativo limit 1), jsonb_build_object('ativo', false))
+$$;
