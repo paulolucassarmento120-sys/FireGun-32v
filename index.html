@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>#gerOnline,#gerCopiar{display:none!important}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>FireGun 3D</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:ital,wght@1,800&display=swap">
 <style>
@@ -275,7 +275,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 <div id="fim" hidden><h2 class="grande" id="titulo"></h2><div id="resumo"></div><button id="denovo">Voltar ao lobby</button></div>
 <div class="p" id="erro" hidden></div>
 </div>
-<script src="assets/js/firegun-cloud.js"></script>
+<script src="assets/js/firegun-cloud.js?v=mail-20261212"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -848,8 +848,8 @@ function animarFaiscas(dt){for(const f of faiscas){f.y+=f.v*dt;if(f.y>3.4)f.y=-.
 let visual={r:0,c:0,p:0,q:0,k:0,camisa:-1,short:-1,chapeu:-1,estilo:0},avatar,aba='conj',abaLoja='conj',inventario=false;
 let placar={partidas:0,vitorias:0},carteira={moedas:300,donas:[0,1,2,3,4,5]},painel='inv',prova=0;
 try{const s=JSON.parse(localStorage.getItem('ui3d'));if(s){visual=Object.assign(visual,s.visual);placar=s.placar;if(s.carteira)carteira=s.carteira;$('nome').value=s.nome}}catch(e){}
-window.__FG_GET_SAVE=()=>({visual,placar,carteira,nome:$('nome').value});
-window.__FG_LOAD_CLOUD=async()=>{if(!window.FGCloud)return;try{const p=await window.FGCloud.profile();if(!p)return;const d=p.dados;if(d&&typeof d==='object'){if(d.visual)Object.assign(visual,d.visual);if(d.placar)Object.assign(placar,d.placar);if(d.carteira)Object.assign(carteira,d.carteira);if(d.nome)$('nome').value=String(d.nome).slice(0,14);try{localStorage.setItem('ui3d',JSON.stringify(window.__FG_GET_SAVE()))}catch(e){};vestir();fazerPlaca();mostrarMoedas();}}catch(e){console.warn('cloud indisponível',e)}};
+window.__FG_GET_SAVE=()=>({visual,placar,carteira,nome:$('nome').value,meuId});
+window.__FG_LOAD_CLOUD=async()=>{if(!window.FGCloud)return;try{const p=await window.FGCloud.profile();if(!p)return;const d=p.dados;if(d&&typeof d==='object'){if(d.visual)Object.assign(visual,d.visual);if(d.placar)Object.assign(placar,d.placar);if(d.carteira)Object.assign(carteira,d.carteira);if(d.nome)$('nome').value=String(d.nome).slice(0,14);try{localStorage.setItem('ui3d',JSON.stringify(window.__FG_GET_SAVE()))}catch(e){};vestir();fazerPlaca();mostrarMoedas();if(window.FGCloud.token())await window.FGCloud.save();}}catch(e){console.warn('cloud indisponível',e)}};
 const salvar=()=>{try{localStorage.setItem('ui3d',JSON.stringify({visual,placar,carteira,nome:$('nome').value}))}catch(e){};if(window.FGCloud&&window.FGCloud.token())window.FGCloud.save().catch(()=>{});};
 if(!carteira.donas.includes(12))carteira.donas.push(12);
 if(!visual.blocos)Object.assign(visual,{r:12,p:4,c:5,k:0,blocos:true});
@@ -1257,17 +1257,18 @@ function desenharOnline(){const b=$('gerOnline');b.textContent='';if(!dono||!rm)
 let bd=null,cartas=[];
 function lerCarta(c){try{const q=c.split('.'),[,t,v,recado]=JSON.parse(de64(q[1]));return{t,v,recado,marca:q[2]}}catch(e){return null}}
 function desenharCorreio(){const l=$('correioLista');l.textContent='';let usados=[];try{usados=JSON.parse(localStorage.getItem('ui3d_presentes'))||[]}catch(e){}let pend=0;
- for(const c of cartas.slice().reverse()){const d=lerCarta(c.c);if(!d)continue;const feito=usados.includes(d.marca);if(!feito)pend++;
-  const x=document.createElement('div');x.className='carta'+(feito?' feita':'');const t=document.createElement('b');t.textContent=d.t=='recado'?'Recado do dono':'Presente: '+nomePresente(d.t,d.v);x.append(t);
-  if(d.recado&&d.t!='recado'){const r=document.createElement('div');r.textContent=d.recado;x.append(r)}
-  if(d.t=='recado'&&d.recado){const r=document.createElement('div');r.textContent=d.recado;x.append(r)}
-  const b=document.createElement('button');b.type='button';b.textContent=feito?'Aberto':'Abrir';b.disabled=feito;b.onclick=()=>{$('correio').hidden=true;resgatarPresente(c.c);desenharCorreio()};x.append(b);l.append(x)}
+ for(const c of cartas.slice().reverse()){const d=lerCarta(c.c);if(!d)continue;const feito=!!c.aberta||usados.includes(d.marca);if(!feito)pend++;
+  const x=document.createElement('div');x.className='carta'+(feito?' feita':'');const t=document.createElement('b');t.textContent=d.t=='recado'?'Recado recebido':'Presente recebido: '+nomePresente(d.t,d.v);x.append(t);
+  if(d.recado){const r=document.createElement('div');r.textContent=d.recado;x.append(r)}
+  const b=document.createElement('button');b.type='button';b.textContent=feito?'Aberto':'Abrir';b.disabled=feito;b.onclick=async()=>{try{if(window.FGCloud&&c.id)await FGCloud.openMail(c.id)}catch(e){}$('correio').hidden=true;resgatarPresente(c.c);c.aberta=true;desenharCorreio()};x.append(b);l.append(x)}
  if(!l.children.length)l.textContent='Nenhuma carta por aqui.';$('correioBtn').classList.toggle('novo',pend>0)}
-$('correioBtn').onclick=()=>{desenharCorreio();$('correio').hidden=false};$('correioFechar').onclick=()=>{$('correio').hidden=true};
+async function carregarCorreioSupabase(){if(!window.FGCloud||!FGCloud.token())return;try{const rows=await FGCloud.mail();cartas=(rows||[]).map(r=>({id:r.id,c:r.carta,aberta:!!r.aberta,t:r.criada_em}));desenharCorreio()}catch(e){console.warn('correio indisponível',e)}}
+$('correioBtn').onclick=async()=>{await carregarCorreioSupabase();desenharCorreio();$('correio').hidden=false};$('correioFechar').onclick=()=>{$('correio').hidden=true};
+window.__FG_REFRESH_MAIL=carregarCorreioSupabase;
 (async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use('db');if(!d||typeof d.doc!='function')return;bd=d;
  d.doc('config/arma_'+meuId).onSnapshot(sn=>receberForca(sn.exists?sn.data():null),()=>{});
  d.doc('correio/'+meuId).onSnapshot(sn=>{const v=sn.exists&&sn.data();cartas=(v&&Array.isArray(v.cartas))?v.cartas.slice(-50):[];desenharCorreio()},()=>{})}catch(e){}})();
-async function enviarCorreio(id,cod){const ref=bd.doc('correio/'+id),sn=await ref.get(),v=sn.exists?sn.data():null,lista=(v&&Array.isArray(v.cartas)?v.cartas:[]).slice(-49);lista.push({c:cod,t:Date.now()});await ref.set({cartas:lista})}
+async function enviarCorreio(id,cod){if(window.FGCloud&&FGCloud.token())return FGCloud.sendMail(id,cod);if(!bd)throw new Error('Entre na conta para enviar pelo correio.');const ref=bd.doc('correio/'+id),sn=await ref.get(),v=sn.exists?sn.data():null,lista=(v&&Array.isArray(v.cartas)?v.cartas:[]).slice(-49);lista.push({c:cod,t:Date.now()});await ref.set({cartas:lista})}
 /* arma forçada: o dono escolhe o ID e a arma; o jogador sempre cai com ela até o dono desativar */
 let forca=null,armaForcada=null;
 const receberForca=d=>{armaForcada=(d&&d.ativo&&ARMAS[d.arma])?d.arma:null};
@@ -1281,7 +1282,7 @@ $('forcaForm').addEventListener('submit',async e=>{e.preventDefault();if(!dono)r
  catch(x){m('Não consegui enviar. Isso só funciona pelo link do artefato, com a conta do Claude.')}});
 $('forcaDesligar').onclick=async()=>{if(!dono)return;if(!forca){$('forcaMsg').textContent='Já está desligada.';return}try{await enviarForca(forca.id,forca.arma,false);if(forca.id===meuId)receberForca(null);forca=null;$('forcaMsg').textContent='Desligada: o jogador volta ao normal.'}catch(x){$('forcaMsg').textContent='Não consegui desligar.'}};
 $('forcaFechar').onclick=()=>{$('forca').hidden=true};
-function abrirGerador(){if(!dono)return;desenharOnline();$('modPainel').hidden=true;$('gerCampo').value='';$('gerRecado').value='';opcoesPresente();$('gerador').hidden=false}
+function abrirGerador(){if(!dono)return;$('modPainel').hidden=true;$('gerCampo').value='';$('gerRecado').value='';opcoesPresente();$('gerador').hidden=false}
 $('gerForm').addEventListener('submit',e=>{e.preventDefault();if(!dono)return;
  const id=limparCodigo($('gerCampo').value),t=$('gerTipo').value,recado=$('gerRecado').value.trim();
  const falha=m=>{$('gerErro').textContent=m;$('gerSaida').textContent='';$('gerCopiar').hidden=true};
@@ -1291,12 +1292,12 @@ $('gerForm').addEventListener('submit',e=>{e.preventDefault();if(!dono)return;
  if(t=='skin')v=+$('gerItem').value;if(t=='emote'||t=='item')v=$('gerItem').value;
  if(t=='recado'&&!recado)return falha('Escreva o recado.');
  const corpo=para64(JSON.stringify([Math.random().toString(36).slice(2,6),t,v,recado]));
- ultimoGerado='P.'+corpo+'.'+assinar(id,corpo);$('gerErro').textContent='';$('gerSaida').textContent=ultimoGerado;$('gerCopiar').textContent='Copiar código';$('gerCopiar').hidden=false;
+ ultimoGerado='P.'+corpo+'.'+assinar(id,corpo);$('gerErro').textContent='';$('gerSaida').textContent='Enviando para o correio do ID '+id+'…';$('gerCopiar').hidden=true;
  const cod=ultimoGerado,alvo=online.get(id),ao_vivo=rm&&alvo&&typeof rm.emit=='function';
  if(ao_vivo)Promise.resolve(rm.emit('presente',{id,c:cod})).catch(()=>{});
- if(bd){$('gerSaida').textContent='Enviando para o correio de '+id+'...';
-  enviarCorreio(id,cod).then(()=>{$('gerSaida').textContent='Enviado para o correio do ID '+id+'! Ele abre no botão Correio.'+(ao_vivo?' (Ele está online: também apareceu na hora.)':'')}).catch(()=>{$('gerSaida').textContent='Não consegui gravar no correio. Use Copiar código.'})}
- else if(ao_vivo)$('gerSaida').textContent='Presente enviado para '+alvo.n+'! Ele recebe na hora. (Se não chegar, use Copiar código.)'});
+ if(bd|| (window.FGCloud&&FGCloud.token())){
+  enviarCorreio(id,cod).then(()=>{$('gerSaida').textContent='Enviado para o correio do ID '+id+'! Ele abre no botão Correio.'+(ao_vivo?' (Ele está online: também apareceu na hora.)':'')}).catch(x=>{$('gerSaida').textContent=x.message||'Não consegui gravar no correio.'})}
+ else if(ao_vivo)$('gerSaida').textContent='Presente enviado para '+alvo.n+'!';});
 $('gerCopiar').onclick=()=>copiar(ultimoGerado,$('gerCopiar'));
 $('gerFechar').onclick=()=>{$('gerador').hidden=true};
 

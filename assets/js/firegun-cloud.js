@@ -32,7 +32,22 @@
     if (!t || !hook) return null;
     return rpc('ff_salvar', { p_token: t, p_dados: hook() });
   }
+  async function sendMail(destino, carta) {
+    var t = token();
+    if (!t) throw new Error('Entre na sua conta para enviar cartas.');
+    return rpc('ff_enviar_correio', { p_token: t, p_destino: String(destino || ''), p_carta: String(carta || '') });
+  }
+  async function mail() {
+    var t = token();
+    if (!t) return [];
+    return rpc('ff_listar_correio', { p_token: t });
+  }
+  async function openMail(id) {
+    var t = token();
+    if (!t) throw new Error('Entre na sua conta para abrir cartas.');
+    return rpc('ff_abrir_correio', { p_token: t, p_id: Number(id) });
+  }
   async function ranking() { return rpc('ff_ranking', { p_limite: 50 }); }
   async function logout() { var t = token(); if (t) { try { await rpc('ff_sair', { p_token: t }); } catch (e) {} } logoutLocal(); }
-  window.FGCloud = { config: config, rpc: rpc, token: token, profile: profile, login: login, register: register, save: save, ranking: ranking, logout: logout, setToken: setToken, setProfile: setProfile };
+  window.FGCloud = { config: config, rpc: rpc, token: token, profile: profile, login: login, register: register, save: save, sendMail: sendMail, mail: mail, openMail: openMail, ranking: ranking, logout: logout, setToken: setToken, setProfile: setProfile };
 })();
