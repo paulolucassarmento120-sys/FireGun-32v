@@ -1024,7 +1024,8 @@ function comecar(){
  let membros=online&&window.FGParty?FGParty.state().members.slice():[];
  if(online){const meu=FGParty.me().id;membros.sort((a,b)=>(a.id===meu?-1:0)-(b.id===meu?-1:0));if(membros.length<2){toast('Entre com pelo menos um amigo na sala antes de iniciar');irLobby();return}}
  rodada=modoAtual=='custom'?{n:1,p:[0,0],pausa:false,meta:10,fechada:true,espera:15,grana:4000,ult:0}:null;paredesGelo.length=0;
- gelosRest=modoAtual=='custom'&&regras.gelo?(rodada?4:6):0;$('gelo').hidden=!gelosRest;$('gelos').textContent=gelosRest;
+ const ehBR=!MODOS[modoAtual].cs&&modoAtual!='custom';
+ gelosRest=modoAtual=='custom'?(regras.gelo?(rodada?4:6):0):(ehBR?1e9:(MODOS[modoAtual].cs?3:0));$('gelo').hidden=!gelosRest;$('gelos').textContent=gelosRest>1e6?'∞':gelosRest;
  const arenaPequena=modoAtual==='x1'||modoAtual==='x2',TM=MODOS[modoAtual].tam||4;
  const hi=(MODOS[modoAtual].nj>=10&&!modoCS()&&(forcarHacker||Math.random()<.3))?1+Math.floor(Math.random()*(MODOS[modoAtual].nj-1)):-1;
  const inimigosOnline=online?(arenaPequena?Math.max(0,MODOS[modoAtual].nj-membros.length):Math.max(0,22-membros.length)):0,total=online?(arenaPequena?MODOS[modoAtual].nj:Math.max(22,membros.length+inimigosOnline)):MODOS[modoAtual].nj;
