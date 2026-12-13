@@ -2157,8 +2157,7 @@ if(window.FGParty)FGParty.start().catch(function(){ });
 async function abrirPartyModo(m){
   if(!window.FGParty){toast('O módulo online não carregou. Recarregue o jogo.');return}
   modoAtual=m;renderDir();
-  const acao=prompt('Digite ENTRAR para usar um código de sala ou deixe vazio para criar uma sala '+MODOS[m].n+'.','');
-  try{partyState=(acao&&acao.trim().toLowerCase()=='entrar')?await FGParty.join(m,prompt('Digite o código de 6 caracteres da sala:')):await FGParty.create(m);toast('Sala '+MODOS[m].n+' criada: '+partyState.code);renderDir()}
+  try{partyState=await FGParty.create(m);toast('Sala '+MODOS[m].n+' criada');renderDir()}
   catch(e){toast(e.message||'Não foi possível abrir a sala')}
 }
 async function convidarAmigo(f){try{if(!partyState.code)await abrirPartyModo(modoAtual=='squad'?'squad':'duo');if(partyState.code){await FGParty.invite(f);toast('Convite enviado para '+(f.nome||'seu amigo'))}}catch(e){toast(e.message||'Não foi possível enviar o convite')}}
