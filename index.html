@@ -2134,15 +2134,34 @@ const semRank=()=>modoAtual=='treino'||modoAtual=='custom',capaSo=()=>modoAtual=
 let modoAtual='solo';try{modoAtual=localStorage.getItem('ui3d_modo')||'solo'}catch(e){}if(!MODOS[modoAtual])modoAtual='solo';
 function setModo(m){modoAtual=m;try{localStorage.setItem('ui3d_modo',m)}catch(e){}$('modo').textContent=MODOS[m].n+' · '+(MODOS[m].nj-1)+' bots';renderDir()}
 const AMIGOS=[['Capitão Rio',0,1],['Luna Zero',3,0],['Tigrão',1,1],['Ana Sombra',4,0],['Pedrinho',5,1]];
+let amigosOnline=[];
+async function carregarAmigosOnline(){
+  try{amigosOnline=window.FGCloud&&FGCloud.friends?await FGCloud.friends():[]}catch(e){amigosOnline=[]}
+  renderDir();
+}
+async function adicionarAmigoPorId(){
+  if(!window.FGCloud||!FGCloud.token()){toast('Entre na sua conta para adicionar amigos');return}
+  const id=prompt('Digite o ID do jogador que deseja adicionar:');
+  if(!id||!id.trim())return;
+  try{await FGCloud.addFriend(id.trim());toast('Amigo adicionado!');await carregarAmigosOnline()}
+  catch(e){toast(e.message||'Não foi possível adicionar esse jogador')}
+}
+async function removerAmigo(id){
+  try{await FGCloud.removeFriend(id);toast('Amigo removido');await carregarAmigosOnline()}
+  catch(e){toast(e.message||'Não foi possível remover o amigo')}
+}
 function renderDir(){
   $('modos').innerHTML='<h4>Modos</h4>'+Object.entries(MODOS).map(([k,m])=>'<button class="modo" data-modo="'+k+'" aria-pressed="'+(k==modoAtual)+'">'+ico(m.ic)+'<span>'+m.n+'<small>'+m.d+'</small></span></button>').join('');
   if(modoAtual=='custom'){const bt=(k,v,t)=>'<button data-r="'+k+':'+v+'" aria-pressed="'+(String(regras[k])==String(v))+'">'+t+'</button>';
    $('modos').insertAdjacentHTML('beforeend','<div class="regras"><h4>Regras da sala</h4>Dano<div class="seg">'+bt('dano','ambos','Capa e corpo')+bt('dano','capa','Só capa')+'</div>Paredes de gelo<div class="seg">'+bt('gelo',true,'Sim')+bt('gelo',false,'Não')+'</div>Jogadores<div class="seg">'+[6,12,20].map(n=>bt('nj',n,n+' · '+(n/2)+'x'+(n/2))).join('')+'</div></div>');
    $('modos').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.r.split(':');regras[k]=k=='nj'?+v:k=='gelo'?v=='true':v;try{localStorage.setItem('ui3d_regras',JSON.stringify(regras))}catch(e){}ajustaCustom();setModo('custom')})}
   $('modos').querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>setModo(b.dataset.modo));
-  $('amigos').innerHTML='<h4>'+ico('amigos')+' Amigos (bots)</h4>'+AMIGOS.map(([n,a,on])=>'<div class="amigo"><i style="--on:'+(on?'#5fd16a':'#8a97a3')+'">'+AVATARES[a]+'</i><span>'+n+'<small>'+(on?'Online':'Offline')+'</small></span></div>').join('');
+  $('amigos').innerHTML='<h4>'+ico('amigos')+' Amigos</h4><button id="adicionarAmigo" class="acaoAmigo">＋ Adicionar por ID</button>'+(amigosOnline.length?amigosOnline.map(f=>'<div class="amigo" title="ID: '+String(f.jogador_id||'').replace(/"/g,'')+'"><i style="--on:#8a97a3">'+(f.avatar||'🦅')+'</i><span>'+String(f.nome||'Jogador').replace(/[<>&]/g,'')+'<small>ID: '+String(f.jogador_id||'').replace(/[<>&]/g,'')+'</small></span><button class="removerAmigo" data-amigo="'+String(f.id||'').replace(/"/g,'')+'" aria-label="Remover amigo">×</button></div>').join(''):'<p class="vazioAmigos">Adicione amigos usando o ID da conta.</p>')+'<div class="amigosBots"><small>Treino offline</small>'+AMIGOS.slice(0,2).map(([n,a])=>'<span>'+AVATARES[a]+' '+n+'</span>').join('')+'</div>';
+  const add=$('adicionarAmigo');if(add)add.onclick=adicionarAmigoPorId;
+  $('amigos').querySelectorAll('.removerAmigo').forEach(b=>b.onclick=()=>removerAmigo(b.dataset.amigo));
 }
 $('dirAba').onclick=()=>$('dir').classList.toggle('fechado');
+carregarAmigosOnline();
 
 /* ---------- perfil ---------- */
 const PF_ABAS=[['galeria','Galeria','foto'],['geral','Visão geral','grafico'],['funcao','Função','raio'],['historico','Histórico','relogio'],['armas','Armas','armas'],['album','Álbum','livro'],['credib','Credibilidade da conta','escudo'],['desejos','Lista de desejos','coracao']];

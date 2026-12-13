@@ -57,7 +57,22 @@
     if (!t) return { ativo: false };
     return rpc('ff_minha_arma_forcada', { p_token: t });
   }
+  async function addFriend(destino) {
+    var t = token();
+    if (!t) throw new Error('Entre na sua conta para adicionar amigos.');
+    return rpc('ff_adicionar_amigo', { p_token: t, p_destino: String(destino || '') });
+  }
+  async function friends() {
+    var t = token();
+    if (!t) return [];
+    return rpc('ff_listar_amigos', { p_token: t });
+  }
+  async function removeFriend(id) {
+    var t = token();
+    if (!t) throw new Error('Entre na sua conta para remover amigos.');
+    return rpc('ff_remover_amigo', { p_token: t, p_amigo: String(id || '') });
+  }
   async function ranking() { return rpc('ff_ranking', { p_limite: 50 }); }
   async function logout() { var t = token(); if (t) { try { await rpc('ff_sair', { p_token: t }); } catch (e) {} } logoutLocal(); }
-  window.FGCloud = { config: config, rpc: rpc, token: token, profile: profile, login: login, register: register, save: save, sendMail: sendMail, mail: mail, openMail: openMail, setForcedWeapon: setForcedWeapon, forcedWeapon: forcedWeapon, ranking: ranking, logout: logout, setToken: setToken, setProfile: setProfile };
+  window.FGCloud = { config: config, rpc: rpc, token: token, profile: profile, login: login, register: register, save: save, sendMail: sendMail, mail: mail, openMail: openMail, setForcedWeapon: setForcedWeapon, forcedWeapon: forcedWeapon, addFriend: addFriend, friends: friends, removeFriend: removeFriend, ranking: ranking, logout: logout, setToken: setToken, setProfile: setProfile };
 })();
