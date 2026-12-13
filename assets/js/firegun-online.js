@@ -11,18 +11,25 @@
     return { id: String(p.id || p.nome || Math.random().toString(36).slice(2)), nome: String(p.nome || 'Jogador'), avatar: p.avatar || '🦅' };
   }
   function makeCode() { return Math.random().toString(36).slice(2, 8).toUpperCase(); }
+  function ensureClient() {
+    if (!window.supabase || !window.supabase.createClient) throw new Error('O módulo online não carregou. Recarregue o jogo.');
+    client = client || window.supabase.createClient(URL, KEY, { realtime: { params: { eventsPerSecond: 20 } } });
+    return client;
+  }
+  async function ensureInvites() {
+    ensureClient();
+    if (invites) return;
+    invites = client.channel('firegun-invites');
+    invites.on('broadcast', { event: 'invite' }, function (msg) { var p = msg && msg.payload; if (p && p.to === me().id) onInvite(p); });
+    var status = await invites.subscribe();
+    if (status !== 'ok' && status !== 'SUBSCRIBED') { invites = null; throw new Error('Não foi possível conectar aos convites online.'); }
+  }
   function notify() { state.members = channel ? Object.values(channel.presenceState()).flat().map(function (x) { return x.player || x; }) : []; state.ready = state.members.length >= 2; onChange(JSON.parse(JSON.stringify(state))); }
   function validMode(mode) { return mode === 'duo' ? { max: 2, name: 'Duo' } : mode === 'squad' ? { max: 4, name: 'Squad' } : null; }
   async function connect(mode, code) {
     var m = validMode(mode); if (!m) throw new Error('Modo online inválido.');
-    if (!window.supabase || !window.supabase.createClient) throw new Error('O módulo online não carregou. Recarregue o jogo.');
     if (channel) await leave();
-    client = client || window.supabase.createClient(URL, KEY, { realtime: { params: { eventsPerSecond: 20 } } });
-    if (!invites) {
-      invites = client.channel('firegun-invites');
-      invites.on('broadcast', { event: 'invite' }, function (msg) { var p = msg && msg.payload; if (p && p.to === me().id) onInvite(p); });
-      await invites.subscribe();
-    }
+    await ensureInvites();
     state = { code: code || makeCode(), mode: mode, max: m.max, members: [], ready: false };
     channel = client.channel('firegun-party-' + state.code, { config: { presence: { key: me().id } } });
     channel.on('presence', { event: 'sync' }, notify);
@@ -37,8 +44,9 @@
   }
   async function create(mode) { return connect(mode, makeCode()); }
   async function join(mode, code) { code = String(code || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) throw new Error('Código da sala inválido.'); return connect(mode, code); }
+  async function start() { await ensureInvites(); return true; }
   async function leave() { if (channel) { try { await channel.untrack(); await client.removeChannel(channel); } catch (e) {} } channel = null; state = { code: '', mode: '', max: 0, members: [], ready: false }; onChange(state); }
   function invite(friend) { if (!channel) throw new Error('Crie ou entre em uma sala primeiro.'); return invites.send({ type: 'broadcast', event: 'invite', payload: { from: me(), to: String(friend && (friend.id || friend.jogador_id)), code: state.code, mode: state.mode } }); }
   function sendState(player) { if (!channel || !player) return; channel.send({ type: 'broadcast', event: 'game', payload: { kind: 'state', id: me().id, x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2), yaw: +player.yaw.toFixed(3), vida: player.vida } }); }
-  window.FGParty = { create: create, join: join, leave: leave, invite: invite, sendState: sendState, state: function () { return JSON.parse(JSON.stringify(state)); }, onChange: function (fn) { onChange = typeof fn === 'function' ? fn : function () {}; }, onGame: function (fn) { onGame = typeof fn === 'function' ? fn : function () {}; }, onInvite: function (fn) { onInvite = typeof fn === 'function' ? fn : function () {}; }, me: me };
+  window.FGParty = { start: start, create: create, join: join, leave: leave, invite: invite, sendState: sendState, state: function () { return JSON.parse(JSON.stringify(state)); }, onChange: function (fn) { onChange = typeof fn === 'function' ? fn : function () {}; }, onGame: function (fn) { onGame = typeof fn === 'function' ? fn : function () {}; }, onInvite: function (fn) { onInvite = typeof fn === 'function' ? fn : function () {}; }, me: me };
 })();

@@ -277,7 +277,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=party-20261213"></script>
+<script src="assets/js/firegun-online.js?v=invite-20261213"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -2153,6 +2153,7 @@ if(window.FGParty)FGParty.onInvite(async function(inv){
   if(!confirm((inv.from&&inv.from.nome||'Um amigo')+' convidou você para um '+(inv.mode==='squad'?'Squad':'Duo')+'. Entrar agora?'))return;
   try{partyState=await FGParty.join(inv.mode,inv.code);toast('Você entrou na sala '+partyState.code);renderDir()}catch(e){toast(e.message||'Não foi possível aceitar o convite')}
 });
+if(window.FGParty)FGParty.start().catch(function(){ });
 async function abrirPartyModo(m){
   if(!window.FGParty){toast('O módulo online não carregou. Recarregue o jogo.');return}
   modoAtual=m;renderDir();
