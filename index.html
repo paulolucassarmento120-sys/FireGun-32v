@@ -284,6 +284,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
+ window.__FG_ERR=[];window.addEventListener('error',e=>window.__FG_ERR.push({message:e.message,line:e.lineno,col:e.colno}));window.addEventListener('unhandledrejection',e=>window.__FG_ERR.push({message:String(e.reason)}));
 const $=id=>document.getElementById(id);
 const ico=(n,c)=>'<svg class="ic'+(c?' '+c:'')+'"><use href="#i-'+n+'"/></svg>';
 const falha=m=>{$('erro').textContent=m;$('erro').hidden=false;$('lobby').hidden=true};
