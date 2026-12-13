@@ -277,7 +277,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=party-start-20261213-v3"></script>
+<script src="assets/js/firegun-online.js?v=party-airdrop-20261213-v4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -994,12 +994,14 @@ function comecar(){
  for(const p of jog){p.m.visible=false}
  estado='aviao';$('lobby').hidden=true;$('hud').hidden=false;$('solo').hidden=true;$('saltar').hidden=false;$('feed').textContent='';}
 }
- if(window.FGParty)FGParty.onGame(function(msg){
-  if(!msg||msg.kind!=='state'||!MODOS[modoAtual].online)return;
+if(window.FGParty)FGParty.onGame(function(msg){
+  if(!msg||!MODOS[modoAtual].online)return;
+  if(msg.kind==='jump'){if(estado==='aviao')saltar(true);return}
+  if(msg.kind!=='state')return;
   const p=jog.find(x=>x.netId===msg.id);if(!p||p===eu)return;
   p.x=msg.x;p.y=msg.y;p.z=msg.z;p.yaw=msg.yaw;if(typeof msg.vida==='number')p.vida=Math.max(0,msg.vida);livrar(p);
  });
- function saltar(){if(estado!='aviao')return;estado='queda';eu.x=lim(aviao.position.x,-M+5,M-5);eu.z=lim(aviao.position.z,-M+5,M-5);eu.y=aviao.position.y-3;eu.m.visible=true;
+function saltar(remoto=false){if(estado!='aviao')return;if(!remoto&&MODOS[modoAtual].online&&window.FGParty)FGParty.jump();estado='queda';eu.x=lim(aviao.position.x,-M+5,M-5);eu.z=lim(aviao.position.z,-M+5,M-5);eu.y=aviao.position.y-3;eu.m.visible=true;
  const q=new T.Group();const pq=PARAQUEDAS[visual.q];cx(q,pq[0],4,.25,1.8,0,3.8,0);cx(q,pq[1],1.2,.3,1.82,0,3.82,0);cx(q,0xeeeeee,.03,2,.03,-1.2,2.8,0).rotation.z=.5;cx(q,0xeeeeee,.03,2,.03,1.2,2.8,0).rotation.z=-.5;eu.m.add(q);eu.paraquedas=q;$('saltar').hidden=true;aplicarForcada()}
 function pousar(){estado='jogo';eu.y=0;eu.m.remove(eu.paraquedas);livrar(eu);for(const p of jog){p.m.visible=true;if(p.bot&&dist(p,eu)<45){p.x=lim(eu.x+(p.x<eu.x?-60:60),-M+5,M-5)}if(p.bot)livrar(p)}$('solo').hidden=false;pitch=-.05;aviso('Ache uma arma e sobreviva!')}
 
@@ -1650,7 +1652,7 @@ function abrirSala(){
   salaT=setInterval(()=>{salaRest-=.1;if(salaRest<=0)iniciarDaSala();else atualizarSala()},100);
 }
 function fecharSala(){clearInterval(salaT);salaT=null;$('sala').hidden=true;for(const id of idsLobby)$(id).hidden=false;if(placa)placa.visible=true}
-function iniciarDaSala(transmitir=true){if(transmitir&&MODOS[modoAtual].online&&window.FGParty)try{FGParty.startGame()}catch(e){}fecharSala();comecar()}
+async function iniciarDaSala(transmitir=true){fecharSala();if(transmitir&&MODOS[modoAtual].online&&window.FGParty)try{await FGParty.startGame()}catch(e){}comecar()}
 $('salaCancelar').onclick=fecharSala;
 function abandonar(){
   if(!['aviao','queda','jogo'].includes(estado))return;
@@ -2151,13 +2153,14 @@ function renderPartyAvatares(){
   Object.keys(partyAvatares).forEach(k=>lobby.remove(partyAvatares[k]));partyAvatares={};
   if(!partyState.code||!partyState.members.length)return;
   const euId=window.FGParty&&FGParty.me().id, outros=partyState.members.filter(x=>x.id!==euId);
-  outros.slice(0,3).forEach((f,i)=>{const m=boneco(INIMIGO,null,PELES[(i+1)%PELES.length],false,{leve:true});m.position.set((i-(outros.length-1)/2)*2.4,0,1.2);m.scale.set(.9,.9,.9);lobby.add(m);partyAvatares[f.id]=m});
+  const posicoes=[[-2.6,1.2],[2.6,1.2],[0,3.6]];
+  outros.slice(0,3).forEach((f,i)=>{const m=boneco(INIMIGO,null,PELES[(i+1)%PELES.length],false,{leve:true}),pos=posicoes[i];m.position.set(pos[0],0,pos[1]);m.scale.set(.9,.9,.9);lobby.add(m);partyAvatares[f.id]=m});
 }
 function atualizarPartyTela(s){partyState=s||partyState;renderPartyAvatares();renderDir();}
 if(window.FGParty)FGParty.onChange(atualizarPartyTela);
 if(window.FGParty)FGParty.onInvite(async function(inv){
   if(!confirm((inv.from&&inv.from.nome||'Um amigo')+' convidou você para um '+(inv.mode==='squad'?'Squad':'Duo')+'. Entrar agora?'))return;
-  try{partyState=await FGParty.join(inv.mode,inv.code);toast('Você entrou na sala '+partyState.code);renderDir()}catch(e){toast(e.message||'Não foi possível aceitar o convite')}
+  try{modoAtual=inv.mode;try{localStorage.setItem('ui3d_modo',modoAtual)}catch(e){}partyState=await FGParty.join(inv.mode,inv.code);toast('Você entrou na sala '+partyState.code);renderDir()}catch(e){toast(e.message||'Não foi possível aceitar o convite')}
 });
 if(window.FGParty)FGParty.onStart(function(msg){
   if(!MODOS[modoAtual].online||!partyState.code||msg.mode!==modoAtual||estado!=='lobby')return;
