@@ -277,7 +277,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=party-airdrop-20261213-v6"></script>
+<script src="assets/js/firegun-online.js?v=party-airdrop-20261213-v7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -982,7 +982,8 @@ function comecar(){
  const inimigosOnline=online?Math.max(0,22-membros.length):0,total=online?Math.max(22,membros.length+inimigosOnline):MODOS[modoAtual].nj;
  for(let i=0;i<total;i++){const p=lugar(2),membro=online&&i<membros.length?membros[i]:null,aliado=!!membro,eh=online?!!membro&&membro.id===FGParty.me().id:i==0;
   const hk=!online&&i==hi,cs=modoCS(),m=eh?meuBoneco():hk?boneco(HACKER,null,PELES[4],false,{leve:true}):aliado?boneco(SKINS[(membro.visual&&membro.visual.r)||0],CABELOS[(membro.visual&&membro.visual.c)||0],PELES[(membro.visual&&membro.visual.p)||0],!!(membro.visual&&membro.visual.short===100),Object.assign({leve:true},membro.visual||{})):cs&&i<TM?boneco(SKINS[1],CABELOS[1],PELES[1],false,{leve:true}):boneco(INIMIGO,null,PELES[4],false,{leve:true});mundo.add(m);sombra(m,0,0,.5,.025);
-  jog.push({x:p.x,z:p.z,y:hk?14:0,vy:0,m,bot:!eh&&!aliado,aliado,netId:membro&&membro.id,nome:eh?($('nome').value.trim()||'Jogador'):aliado?(membro.nome||'Amigo'):online?'Inimigo '+(i-membros.length+1):hk?'HACKER':cs?(i<TM?'Aliado '+i:'Inimigo '+(i-TM+1)):'Bot '+i,hacker:hk,vida:hk?600:100,colete:0,arma:hk?'magnum':'pistola',mun:hk?99:12,rec:0,cad:0,kits:eh?1:0,cura:0,yaw:rnd(0,6.28),destino:null,pensa:0,reacao:0,lado:1,passo:0,remoteMoving:false,derrubado:false,quedaT:0,revivendo:0,eq:online?(aliado?0:1):(cs?(i<TM?0:1):undefined)})}
+  const equipe=online?(aliado?0:1+Math.floor((i-membros.length)/4)):(cs?(i<TM?0:1):undefined);
+  jog.push({x:p.x,z:p.z,y:hk?14:0,vy:0,m,bot:!eh&&!aliado,aliado,netId:membro&&membro.id,nome:eh?($('nome').value.trim()||'Jogador'):aliado?(membro.nome||'Amigo'):online?'Inimigo '+(i-membros.length+1):hk?'HACKER':cs?(i<TM?'Aliado '+i:'Inimigo '+(i-TM+1)):'Bot '+i,hacker:hk,vida:hk?600:100,colete:0,arma:hk?'magnum':'pistola',mun:hk?99:12,rec:0,cad:0,kits:eh?1:0,cura:0,yaw:rnd(0,6.28),destino:null,pensa:0,reacao:0,lado:1,passo:0,remoteMoving:false,derrubado:false,quedaT:0,revivendo:0,eq:equipe})}
  {const NV=['Kauã_BR','Lobo Cinza','Nathy','Mestre Zé','Rafa77','Sombra','Tio Chico','Ju Rainha'],cand=jog.filter(p=>p.bot&&!p.hacker);if(cand.length){const v=cand[0];v.verif=true;v.nome=NV[Math.floor(Math.random()*NV.length)]}}
  eu=jog[0];abates=0;capas=peitos=0;eu.yaw=Math.PI/4;recados=[];if(hi>=0)aviso('⚠ Um hacker entrou nesta partida!');$('espectar').hidden=true;alvoEsp=null;tempo=0;voo=0;pitch=-.25;yaw=Math.PI/4;mirando=atirando=false;emoteT=emoteLobby=0;
  zona={x:0,z:0,r:M*1.45,de:null,para:null,t:35,fase:0,fechando:false};
@@ -1710,6 +1711,8 @@ function passo(dt){
    if(it.tipo=='kit'&&p.kits<5){p.kits++;tirarItem(it)}else if(it.tipo=='colete'&&p.colete<100){p.colete=100;tirarItem(it)}}}
  for(const r of recados)r.t-=dt;recados=recados.filter(r=>r.t>0);
  const vivos=jog.filter(p=>p.vida>0).length;
+ const equipeViva=eu&&eu.eq!==undefined?jog.some(p=>p.vida>0&&p.eq===eu.eq):eu&&eu.vida>0;
+ if(MODOS[modoAtual].online&&!modoCS()&&!equipeViva&&(estado=='jogo'||estado=='espectar')){acabar(false,vivos);return}
  if(!modoCS()&&(estado=='jogo'||estado=='espectar')&&vivos<=6){const hk=jog.find(p=>p.hacker&&p.vida>0);if(hk)banirHacker(hk)}
  if(modoCS()){const a0=jog.filter(p=>p.vida>0&&p.eq==0).length,a1=jog.filter(p=>p.vida>0&&p.eq==1).length;
   if(estado=='jogo'&&eu.vida<=0)morrer(vivos);
@@ -1732,6 +1735,7 @@ function acabar(venceu,vivos){
  $('titulo').textContent=venceu?'Vitória!':'Eliminado';
  $('resumo').innerHTML=rotulo(eu)+'<br>'+(rodada?(venceu?'Sua equipe venceu a sala '+(MODOS[modoAtual].tam)+'x'+(MODOS[modoAtual].tam)+': ':'Sua equipe perdeu a sala '+(MODOS[modoAtual].tam)+'x'+(MODOS[modoAtual].tam)+': ')+rodada.p[0]+' x '+rodada.p[1]+'.':modoCS()?(venceu?'Sua equipe venceu o CS!':'Sua equipe perdeu o CS.'):venceu?'Você é o último sobrevivente.':'Você ficou em '+(eu.pos||vivos+1)+'º de '+jog.length+'.')+' Abates: '+abates+'. Você ganhou '+premio+' moedas. +'+xp+' XP.<br><span class="capa">Capa: '+capas+'</span> · <span class="peito">Peito: '+peitos+'</span><br>'+subida;
  $('fim').hidden=false;$('hud').hidden=true;if(document.exitPointerLock)document.exitPointerLock();
+ if(MODOS[modoAtual].online&&!venceu)setTimeout(irLobby,1800);
 }
 
 const mg=$('mini').getContext('2d');let ultimo='';
