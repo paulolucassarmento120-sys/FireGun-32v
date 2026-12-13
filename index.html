@@ -6,7 +6,7 @@
 :root{--noite:#14232e;--painel:#0d1b24d9;--texto:#f4f7f0;--ouro:#ffc53d;--tinta:#17222a;--vida:#5fd16a;--colete:#58b7ff;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--noite);color:var(--texto);font-family:'Barlow',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#jogo{position:relative;width:100%;height:100%;overflow:hidden}
+#jogo{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#2f4a8a 0%,#f2a678 52%,#ffd9a0 100%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .p{position:absolute;background:var(--painel);border-radius:6px;padding:6px 10px;font-weight:700;font-variant-numeric:tabular-nums}
 button,input{font:700 14px 'Barlow',system-ui,sans-serif;border:0;border-radius:6px;background:var(--painel);color:var(--texto);padding:10px 12px}
@@ -289,9 +289,9 @@ const ico=(n,c)=>'<svg class="ic'+(c?' '+c:'')+'"><use href="#i-'+n+'"/></svg>';
 const falha=m=>{$('erro').textContent=m;$('erro').hidden=false;$('lobby').hidden=true};
 if(!window.THREE)return falha('Não foi possível carregar o motor 3D. Confira a internet e recarregue a página.');
 const T=THREE,cv=$('c');let ren;
-try{ren=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return falha('Este aparelho ou navegador não conseguiu abrir gráficos 3D.')}
+try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return falha('Este aparelho ou navegador não conseguiu abrir gráficos 3D.')}
  ren.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
- ren.setClearColor(0x19324d,1);
+ ren.setClearColor(0x19324d,0);
 const cena=new T.Scene();cena.fog=new T.Fog(0xbfe3ee,110,430);
 const cam=new T.PerspectiveCamera(65,1,.2,900);
 cena.add(new T.HemisphereLight(0xe4f2ff,0x6b7a45,.86));const sol=new T.DirectionalLight(0xffeccb,.78);sol.position.set(60,120,40);cena.add(sol);const contra=new T.DirectionalLight(0x9fc4ff,.3);contra.position.set(-50,40,-70);cena.add(contra);
