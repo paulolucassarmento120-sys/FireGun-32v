@@ -2221,7 +2221,7 @@ function renderDir(){
   $('amigos').querySelectorAll('.removerAmigo').forEach(b=>b.onclick=()=>removerAmigo(b.dataset.amigo));
   const fechar=$('fecharAmizades');if(fechar)fechar.onclick=()=>{amigosAberto=false;$('amigos').hidden=true;$('amigos').classList.remove('amizadesModal');$('amizadesBtn').setAttribute('aria-expanded','false')};
 }
- $('amizadesBtn').onclick=()=>{amigosAberto=!amigosAberto;$('amigos').hidden=!amigosAberto;$('amigos').classList.toggle('amizadesModal',amigosAberto);$('amizadesBtn').setAttribute('aria-expanded',amigosAberto);if(amigosAberto)carregarAmigosOnline()};
+ $('amizadesBtn').onclick=()=>{amigosAberto=!amigosAberto;if(amigosAberto)$('dir').classList.remove('fechado');$('amigos').hidden=!amigosAberto;$('amigos').classList.toggle('amizadesModal',amigosAberto);$('amizadesBtn').setAttribute('aria-expanded',amigosAberto);if(amigosAberto){$('amigos').style.display='flex';carregarAmigosOnline()}else $('amigos').style.display=''};
 $('dirAba').onclick=()=>$('dir').classList.toggle('fechado');
 carregarAmigosOnline();
 
