@@ -24,7 +24,7 @@
     await new Promise(function (resolve, reject) { invites.subscribe(function (status) { if (status === 'SUBSCRIBED') resolve(); else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') reject(new Error('Não foi possível conectar aos convites online.')); }); });
   }
   function notify() { state.members = channel ? Object.values(channel.presenceState()).flat().map(function (x) { return x.player || x; }) : []; state.ready = state.members.length >= 2; onChange(JSON.parse(JSON.stringify(state))); }
-  function validMode(mode) { return mode === 'duo' ? { max: 2, name: 'Duo' } : mode === 'squad' ? { max: 4, name: 'Squad' } : null; }
+  function validMode(mode) { return mode === 'duo' ? { max: 2, name: 'Duo' } : mode === 'squad' ? { max: 4, name: 'Squad' } : mode === 'x1' ? { max: 2, name: 'X1' } : mode === 'x2' ? { max: 4, name: 'X2' } : null; }
   async function connect(mode, code, rankType) {
     var m = validMode(mode); if (!m) throw new Error('Modo online inválido.');
     if (channel) await leave();
