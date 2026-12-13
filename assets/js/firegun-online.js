@@ -4,7 +4,7 @@
   var URL = 'https://gqoljiwxvuduwocmugcl.supabase.co';
   var KEY = 'sb_publishable_fDMCtsqotIwNofD8zsZljQ_7d0KZ5nD';
   var client = null, channel = null, invites = null, state = { code: '', mode: '', max: 0, members: [], ready: false };
-  var onChange = function () {}, onGame = function () {}, onInvite = function () {};
+  var onChange = function () {}, onGame = function () {}, onInvite = function () {}, onStart = function () {};
   function profile() { try { return JSON.parse(localStorage.getItem('firegun_profile') || 'null'); } catch (e) { return null; } }
   function me() {
     var p = profile() || {};
@@ -35,6 +35,7 @@
     channel.on('presence', { event: 'join' }, notify);
     channel.on('presence', { event: 'leave' }, notify);
     channel.on('broadcast', { event: 'game' }, function (msg) { if (msg && msg.payload) onGame(msg.payload); });
+    channel.on('broadcast', { event: 'start' }, function (msg) { if (msg && msg.payload) onStart(msg.payload); });
     await new Promise(function (resolve, reject) { channel.subscribe(async function (status) { if (status === 'SUBSCRIBED') { await channel.track({ player: me(), mode: mode }); resolve(); } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') reject(new Error('Não foi possível entrar na sala online.')); }); });
     notify(); return state;
   }
@@ -43,6 +44,7 @@
   async function start() { await ensureInvites(); return true; }
   async function leave() { if (channel) { try { await channel.untrack(); await client.removeChannel(channel); } catch (e) {} } channel = null; state = { code: '', mode: '', max: 0, members: [], ready: false }; onChange(state); }
   function invite(friend) { if (!channel) throw new Error('Crie ou entre em uma sala primeiro.'); return invites.send({ type: 'broadcast', event: 'invite', payload: { from: me(), to: String(friend && (friend.id || friend.jogador_id)), code: state.code, mode: state.mode } }); }
+  function startGame() { if (!channel) throw new Error('Crie ou entre em uma sala primeiro.'); return channel.send({ type: 'broadcast', event: 'start', payload: { mode: state.mode, by: me().id } }); }
   function sendState(player) { if (!channel || !player) return; channel.send({ type: 'broadcast', event: 'game', payload: { kind: 'state', id: me().id, x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2), yaw: +player.yaw.toFixed(3), vida: player.vida } }); }
-  window.FGParty = { start: start, create: create, join: join, leave: leave, invite: invite, sendState: sendState, state: function () { return JSON.parse(JSON.stringify(state)); }, onChange: function (fn) { onChange = typeof fn === 'function' ? fn : function () {}; }, onGame: function (fn) { onGame = typeof fn === 'function' ? fn : function () {}; }, onInvite: function (fn) { onInvite = typeof fn === 'function' ? fn : function () {}; }, me: me };
+  window.FGParty = { start: start, create: create, join: join, leave: leave, invite: invite, startGame: startGame, sendState: sendState, state: function () { return JSON.parse(JSON.stringify(state)); }, onChange: function (fn) { onChange = typeof fn === 'function' ? fn : function () {}; }, onGame: function (fn) { onGame = typeof fn === 'function' ? fn : function () {}; }, onInvite: function (fn) { onInvite = typeof fn === 'function' ? fn : function () {}; }, onStart: function (fn) { onStart = typeof fn === 'function' ? fn : function () {}; }, me: me };
 })();

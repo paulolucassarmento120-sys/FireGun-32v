@@ -277,7 +277,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=invite-20261213-v2"></script>
+<script src="assets/js/firegun-online.js?v=party-start-20261213-v3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1650,7 +1650,7 @@ function abrirSala(){
   salaT=setInterval(()=>{salaRest-=.1;if(salaRest<=0)iniciarDaSala();else atualizarSala()},100);
 }
 function fecharSala(){clearInterval(salaT);salaT=null;$('sala').hidden=true;for(const id of idsLobby)$(id).hidden=false;if(placa)placa.visible=true}
-function iniciarDaSala(){fecharSala();comecar()}
+function iniciarDaSala(transmitir=true){if(transmitir&&MODOS[modoAtual].online&&window.FGParty)try{FGParty.startGame()}catch(e){}fecharSala();comecar()}
 $('salaCancelar').onclick=fecharSala;
 function abandonar(){
   if(!['aviao','queda','jogo'].includes(estado))return;
@@ -2146,12 +2146,22 @@ const semRank=()=>modoAtual=='treino'||modoAtual=='custom'||MODOS[modoAtual].onl
 let modoAtual='solo';try{modoAtual=localStorage.getItem('ui3d_modo')||'solo'}catch(e){}if(!MODOS[modoAtual])modoAtual='solo';
 function setModo(m){modoAtual=m;try{localStorage.setItem('ui3d_modo',m)}catch(e){}$('modo').textContent=MODOS[m].n+' · '+(MODOS[m].nj-1)+' bots';renderDir()}
 const AMIGOS=[['Capitão Rio',0,1],['Luna Zero',3,0],['Tigrão',1,1],['Ana Sombra',4,0],['Pedrinho',5,1]];
-let amigosOnline=[],partyState={code:'',mode:'',max:0,members:[],ready:false};
-function atualizarPartyTela(s){partyState=s||partyState;renderDir();}
+let amigosOnline=[],partyState={code:'',mode:'',max:0,members:[],ready:false},partyAvatares={};
+function renderPartyAvatares(){
+  Object.keys(partyAvatares).forEach(k=>lobby.remove(partyAvatares[k]));partyAvatares={};
+  if(!partyState.code||!partyState.members.length)return;
+  const euId=window.FGParty&&FGParty.me().id, outros=partyState.members.filter(x=>x.id!==euId);
+  outros.slice(0,3).forEach((f,i)=>{const m=boneco(INIMIGO,null,PELES[(i+1)%PELES.length],false,{leve:true});m.position.set((i-(outros.length-1)/2)*2.4,0,1.2);m.scale.set(.9,.9,.9);lobby.add(m);partyAvatares[f.id]=m});
+}
+function atualizarPartyTela(s){partyState=s||partyState;renderPartyAvatares();renderDir();}
 if(window.FGParty)FGParty.onChange(atualizarPartyTela);
 if(window.FGParty)FGParty.onInvite(async function(inv){
   if(!confirm((inv.from&&inv.from.nome||'Um amigo')+' convidou você para um '+(inv.mode==='squad'?'Squad':'Duo')+'. Entrar agora?'))return;
   try{partyState=await FGParty.join(inv.mode,inv.code);toast('Você entrou na sala '+partyState.code);renderDir()}catch(e){toast(e.message||'Não foi possível aceitar o convite')}
+});
+if(window.FGParty)FGParty.onStart(function(msg){
+  if(!MODOS[modoAtual].online||!partyState.code||msg.mode!==modoAtual||estado!=='lobby')return;
+  iniciarDaSala(false);
 });
 if(window.FGParty)FGParty.start().catch(function(){ });
 async function abrirPartyModo(m){
