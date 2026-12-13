@@ -21,8 +21,7 @@
     if (invites) return;
     invites = client.channel('firegun-invites');
     invites.on('broadcast', { event: 'invite' }, function (msg) { var p = msg && msg.payload; if (p && p.to === me().id) onInvite(p); });
-    var status = await invites.subscribe();
-    if (status !== 'ok' && status !== 'SUBSCRIBED') { invites = null; throw new Error('Não foi possível conectar aos convites online.'); }
+    await new Promise(function (resolve, reject) { invites.subscribe(function (status) { if (status === 'SUBSCRIBED') resolve(); else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') reject(new Error('Não foi possível conectar aos convites online.')); }); });
   }
   function notify() { state.members = channel ? Object.values(channel.presenceState()).flat().map(function (x) { return x.player || x; }) : []; state.ready = state.members.length >= 2; onChange(JSON.parse(JSON.stringify(state))); }
   function validMode(mode) { return mode === 'duo' ? { max: 2, name: 'Duo' } : mode === 'squad' ? { max: 4, name: 'Squad' } : null; }
@@ -36,10 +35,7 @@
     channel.on('presence', { event: 'join' }, notify);
     channel.on('presence', { event: 'leave' }, notify);
     channel.on('broadcast', { event: 'game' }, function (msg) { if (msg && msg.payload) onGame(msg.payload); });
-    var result = await channel.subscribe(async function (status) {
-      if (status === 'SUBSCRIBED') await channel.track({ player: me(), mode: mode });
-    });
-    if (result !== 'ok' && result !== 'SUBSCRIBED') throw new Error('Não foi possível entrar na sala online.');
+    await new Promise(function (resolve, reject) { channel.subscribe(async function (status) { if (status === 'SUBSCRIBED') { await channel.track({ player: me(), mode: mode }); resolve(); } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') reject(new Error('Não foi possível entrar na sala online.')); }); });
     notify(); return state;
   }
   async function create(mode) { return connect(mode, makeCode()); }
