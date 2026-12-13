@@ -1056,7 +1056,7 @@ if(window.FGParty)FGParty.onGame(function(msg){
   if(msg.kind!=='state')return;
   const p=jog.find(x=>x.netId===msg.id);if(!p||p===eu)return;
   p.x=msg.x;p.y=msg.y;p.z=msg.z;p.yaw=msg.yaw;p.remoteMoving=!!msg.moving;p.passo=p.remoteMoving?p.passo+.2:0;if(typeof msg.vida==='number')p.vida=Math.max(0,msg.vida);if(typeof msg.derrubado==='boolean'){p.derrubado=msg.derrubado;p.m.rotation.z=p.derrubado?Math.PI/2:0;p.m.position.y=p.derrubado?.18:0}
-  if(msg.visual&&p.visualKey!==JSON.stringify(msg.visual)){p.visualKey=JSON.stringify(msg.visual);const v=msg.visual;p.m.visible=false;p.m=boneco(SKINS[v.r||0],CABELOS[v.c||0],PELES[v.p||0],v.short===100,Object.assign({leve:true},v));mundo.add(p.m);sombra(p.m,0,0,.5,.025)}
+  if(msg.visual&&p.visualKey!==JSON.stringify(msg.visual)){p.visualKey=JSON.stringify(msg.visual);const v=msg.visual;p.m.visible=false;p.m=boneco(SKINS[v.r||0],CABELOS[v.c||0],PELES[v.p||0],v.short===100,Object.assign({leve:true},v));mundo.add(p.m);p.m.visible=p.vida>0;sombra(p.m,0,0,.5,.025)}
   livrar(p);
  });
 function saltar(remoto=false){if(estado!='aviao')return;if(!remoto&&MODOS[modoAtual].online&&window.FGParty)FGParty.jump();estado='queda';eu.x=lim(aviao.position.x,-M+5,M-5);eu.z=lim(aviao.position.z,-M+5,M-5);eu.y=aviao.position.y-3;eu.m.visible=true;
@@ -1693,7 +1693,7 @@ $('cSom').onchange=()=>{cfg.som=$('cSom').checked;salvarCfg();sfx('pegar')};$('c
 function abrirCfg(v){$('config').hidden=!v;if(v){atirando=false;$('cEditar').hidden=estado!='lobby';if(document.exitPointerLock)document.exitPointerLock();aplicarCfg()}}
 $('cfgLobby').onclick=()=>abrirCfg(true);$('cfgJogo').onclick=()=>abrirCfg(true);$('cFechar').onclick=()=>abrirCfg(false);
 let editando=false,arr=null;
-$('cPos').onclick=()=>{abrirCfg(false);editando=true;document.body.classList.add('editando');$('lobby').hidden=true;$('hud').hidden=false;$('solo').hidden=false;$('editFim').hidden=false};
+ $('cPos').onclick=()=>{abrirCfg(false);editando=true;document.body.classList.add('editando');$('lobby').hidden=true;$('hud').hidden=false;$('solo').hidden=false;$('gelo').hidden=false;$('editFim').hidden=false};
 $('cReset').onclick=()=>{cfg.pos={};salvarCfg();aplicarCfg()};
 function fimEdicao(){editando=false;arr=null;document.body.classList.remove('editando');$('editFim').hidden=true;$('hud').hidden=true;$('solo').hidden=true;$('lobby').hidden=false;salvarCfg()}
 $('editFim').onclick=fimEdicao;
@@ -1894,7 +1894,7 @@ function desenhar(dt){
  const w=cam.aspect;let fov=65;
  if(estado=='lobby'){tempo+=dt;animarFaiscas(dt);avatar.rotation.y=giro+(arrasto?0:Math.sin(tempo*.5)*.3);emoteLobby-=dt;const fest=emoteLobby>0;if(placa)placa.visible=!fest&&!inventario;animar(avatar);avatar.position.y=Math.sin(tempo*2)*.015;posar(avatar,fest?emoteAtual:null);if(!fest&&avatar.userData.bracos){const au=avatar.userData;segurar(au,false,Math.sin(tempo*2)*.008,0,0,1);au.cab.rotation.set(Math.sin(tempo*1.3)*.05,Math.sin(tempo*.8)*.3,Math.sin(tempo*.9)*.03);[au.pe,au.pd].forEach((l,i)=>{l.userData.a.rotation.x=Math.sin(tempo*1.5+i*3)*.08;l.userData.j.rotation.x=.06+Math.sin(tempo*1.1+i)*.03});au.tronco.scale.y=1+Math.sin(tempo*2)*.015}const anjo=fest&&emoteAtual=='anjo';climaAnjo(anjo,anjo?performance.now()/1000-avatar.userData.inicio:0);const z=(w<1?(inventario?9.5:7.6):5.4)+(anjo?5.6:fest?2.6:0),dx=inventario&&w>=1?z*.466*w*.45:0,dy=inventario&&w<1?z*.466*.48:0;const alto=anjo?1.1:fest?.7:0;cam.position.set(dx,502+alto-dy,z);cam.lookAt(dx,501.2+alto-dy,0);fov=50}
  else{
-  for(const p of jog){p.m.position.set(p.x,p.derrubado?.18:p.y,p.z);p.m.rotation.y=(p===eu&&hk.spin)?performance.now()/45:p.yaw;p.m.rotation.z=p.derrubado?Math.PI/2:0;animar(p.m);if(p.bot)marcar(p);andar(p,dt);if(!p.bot){const em=emoteT>0&&estado=='jogo'?emoteAtual:null;posar(p.m,em);climaAnjo(em=='anjo',em?performance.now()/1000-p.m.userData.inicio:0)}}
+  for(const p of jog){if(p.bot&&p.vida>0&&estado=='jogo'&&!p.derrubado)p.m.visible=true;p.m.position.set(p.x,p.derrubado?.18:p.y,p.z);p.m.rotation.y=(p===eu&&hk.spin)?performance.now()/45:p.yaw;p.m.rotation.z=p.derrubado?Math.PI/2:0;animar(p.m);if(p.bot)marcar(p);andar(p,dt);if(!p.bot){const em=emoteT>0&&estado=='jogo'?emoteAtual:null;posar(p.m,em);climaAnjo(em=='anjo',em?performance.now()/1000-p.m.userData.inicio:0)}}
   for(const it of itens)it.g.rotation.y+=dt*1.5;
   for(const h of aviao.userData.helices)h.rotation.z+=dt*25;
   muroZona.position.set(zona.x,30,zona.z);muroZona.scale.set(Math.max(.1,zona.r),60,Math.max(.1,zona.r));
