@@ -2383,8 +2383,8 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;c
  if(k==' '){if(estado=='aviao')saltar();else pular()}if(estado!='jogo')return;if(k=='r')recarregar(eu);if(k=='b')abrirRoda();if(k=='m')abrirMod($('modPainel').hidden);if(k=='q')curar(eu);if(k=='g')colocarGelo();if(k=='x')trocarArma();if(k=='e')trocar()});
 addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>{for(const k in teclas)teclas[k]=false;atirando=false;joy.id=null;$('alavanca').hidden=true});
-aplicarCfg();vestir();fazerPlaca();tam();irLobby();montarLobby();
-try{verificado=localStorage.getItem('ui3d_selo')===codigoPara(meuId);premium=localStorage.getItem('ui3d_selo2')===codigoPremium(meuId);if(localStorage.getItem('ui3d_dono')===CHAVE_DONO)aplicarDono(true);if(localStorage.getItem('ui3d_hack')===CHAVE_HACK)aplicarHack(true)}catch(e){}
+ aplicarCfg();vestir();fazerPlaca();tam();requestAnimationFrame(tam);setTimeout(tam,60);irLobby();montarLobby();
+ try{verificado=localStorage.getItem('ui3d_selo')===codigoPara(meuId);premium=localStorage.getItem('ui3d_selo2')===codigoPremium(meuId);if(localStorage.getItem('ui3d_dono')===CHAVE_DONO)aplicarDono(true);if(localStorage.getItem('ui3d_hack')===CHAVE_HACK)aplicarHack(true)}catch(e){}
 atualizarSelo();if(verificado)fazerPlaca();
 if(!navigator.webdriver||window.__forcarCarga)abrirCarga();
 requestAnimationFrame(quadro);
