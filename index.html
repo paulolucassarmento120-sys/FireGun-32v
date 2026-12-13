@@ -36,7 +36,7 @@ h1,.grande{font-family:'Barlow Condensed',Impact,sans-serif;font-style:italic;fo
 #modos,#amigos{position:static;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:6px}
 #amigos{min-height:0;overflow-y:auto;touch-action:pan-y}#amigos h4,#modos h4{margin:0 0 2px;font-size:12px;color:var(--ouro)}
 .modo{display:flex;align-items:center;gap:7px;padding:6px 7px;font-size:13px;background:#ffffff14;border:2px solid transparent;text-align:left;touch-action:manipulation}.modo small{display:block;font-weight:500;font-size:10px;opacity:.8}.modo[aria-pressed=true]{border-color:var(--ouro)}
-.amigo{display:flex;align-items:center;gap:7px;font-size:12px}.amigo i{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;background:#ffffff22;position:relative;flex:none}.amigo small{display:block;font-size:10px;opacity:.75;font-weight:500}.amigo i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:var(--on,#5fd16a);border:1px solid #0d1b24}
+.amigo{display:flex;align-items:center;gap:4px;font-size:12px}.amigo i{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;background:#ffffff22;position:relative;flex:none}.amigo small{display:block;font-size:10px;opacity:.75;font-weight:500}.amigo i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:var(--on,#5fd16a);border:1px solid #0d1b24}.amigo span{min-width:0;flex:1}.convidarAmigo,.removerAmigo,.acaoAmigo{padding:4px 5px;font-size:10px;background:#ffc53d33;color:var(--ouro);flex:none}.removerAmigo{background:#ffffff14;color:#fff}.partyBox{padding:6px;background:#ffc53d22;border:1px solid #ffc53d88;border-radius:6px;font-size:11px}.partyBox b,.partyBox small{display:block}.partyBox button{margin-top:5px;padding:4px 6px;font-size:10px;background:#8e1f2b}
 @media (orientation:portrait){#perfil{gap:6px}#patente{display:none}#marca{top:46px;right:auto;left:50%;transform:translateX(-50%);font-size:22px}#dir{bottom:auto;max-height:50%}}
 #modo{display:none}#amigos{flex:1}
 @media (max-height:360px){.modo small{display:none}.modo{padding:5px 7px}.amigo small{display:none}#amigos h4{display:none}.mb{height:30px;font-size:12.5px}#esq{gap:3px}#perfil{height:38px}#esq{top:44px}#dir{top:44px;bottom:76px}}
@@ -275,7 +275,9 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 <div id="fim" hidden><h2 class="grande" id="titulo"></h2><div id="resumo"></div><button id="denovo">Voltar ao lobby</button></div>
 <div class="p" id="erro" hidden></div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
+<script src="assets/js/firegun-online.js?v=party-20261213"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -779,7 +781,7 @@ const ARMAS={pistola:{n:'Pistola',dano:17,cad:.34,pente:12,rec:1.1,alc:60,esp:.0
  bazuca:{n:'Lança-foguete',dano:90,cad:2,pente:2,rec:3,alc:120,esp:.003,t:1,cor:0xff5a5a,area:4.5}};
 for(const [k,[z,g]] of Object.entries({pistola:[.6,.9],smg:[.75,1],magnum:[.7,1.1],fuzil:[1,1],metra:[1.2,1.15],escopeta:[1.05,1.1],auto:[1.1,1.2],precisao:[1.35,1],semi:[1.2,1],bazuca:[1.4,1.7]}))Object.assign(ARMAS[k],{esc:z,gr:g});
 const M=200;
-let jog=[],eu,itens=[],obst=[],zona,mundo,muroZona,aviao,tracos=[],recados=[],abates=0,estado='lobby',tempo=0,yaw=0,pitch=0,mirando=false,atirando=false,voo=0,acerto=0;
+let jog=[],eu,itens=[],obst=[],zona,mundo,muroZona,aviao,tracos=[],recados=[],abates=0,estado='lobby',tempo=0,yaw=0,pitch=0,mirando=false,atirando=false,voo=0,acerto=0,onlineTick=0;
 const teclas={},rnd=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 function criarAviao(){
@@ -969,13 +971,17 @@ function tirarItem(it){mundo.remove(it.g);itens.splice(itens.indexOf(it),1)}
 
 function comecar(){
  cena.background=ceuDia;salvar();criarMundo();lobby.visible=false;jog=[];
+ const online=!!MODOS[modoAtual].online;
+ let membros=online&&window.FGParty?FGParty.state().members.slice():[];
+ if(online){const meu=FGParty.me().id;membros.sort((a,b)=>(a.id===meu?-1:0)-(b.id===meu?-1:0));if(membros.length<2){toast('Entre com pelo menos um amigo na sala antes de iniciar');irLobby();return}}
  rodada=modoAtual=='custom'?{n:1,p:[0,0],pausa:false,meta:10,fechada:true,espera:15,grana:4000,ult:0}:null;paredesGelo.length=0;
  gelosRest=modoAtual=='custom'&&regras.gelo?(rodada?4:6):0;$('gelo').hidden=!gelosRest;$('gelos').textContent=gelosRest;
  const TM=MODOS[modoAtual].tam||4;
  const hi=(MODOS[modoAtual].nj>=10&&!MODOS[modoAtual].cs&&(forcarHacker||Math.random()<.3))?1+Math.floor(Math.random()*(MODOS[modoAtual].nj-1)):-1;
- for(let i=0;i<MODOS[modoAtual].nj;i++){const p=lugar(2),eh=i==0;
-  const hk=i==hi,cs=MODOS[modoAtual].cs,m=eh?meuBoneco():hk?boneco(HACKER,null,PELES[4],false,{leve:true}):cs&&i<TM?boneco(SKINS[1],CABELOS[1],PELES[1],false,{leve:true}):boneco(INIMIGO,null,PELES[4],false,{leve:true});mundo.add(m);sombra(m,0,0,.5,.025);
-  jog.push({x:p.x,z:p.z,y:hk?14:0,vy:0,m,bot:!eh,nome:eh?($('nome').value.trim()||'Jogador'):hk?'HACKER':cs?(i<TM?'Aliado '+i:'Inimigo '+(i-TM+1)):'Bot '+i,hacker:hk,vida:hk?600:100,colete:0,arma:hk?'magnum':'pistola',mun:hk?99:12,rec:0,cad:0,kits:eh?1:0,cura:0,yaw:rnd(0,6.28),destino:null,pensa:0,reacao:0,lado:1,passo:0,eq:cs?(i<TM?0:1):undefined})}
+ const total=online?membros.length:MODOS[modoAtual].nj;
+ for(let i=0;i<total;i++){const p=lugar(2),membro=online?membros[i]:null,eh=online?membro.id===FGParty.me().id:i==0;
+  const hk=!online&&i==hi,cs=MODOS[modoAtual].cs,m=eh?meuBoneco():hk?boneco(HACKER,null,PELES[4],false,{leve:true}):cs&&i<TM?boneco(SKINS[1],CABELOS[1],PELES[1],false,{leve:true}):boneco(INIMIGO,null,PELES[4],false,{leve:true});mundo.add(m);sombra(m,0,0,.5,.025);
+  jog.push({x:p.x,z:p.z,y:hk?14:0,vy:0,m,bot:!eh&&!online,netId:membro&&membro.id,nome:eh?($('nome').value.trim()||'Jogador'):online?(membro.nome||'Amigo'):hk?'HACKER':cs?(i<TM?'Aliado '+i:'Inimigo '+(i-TM+1)):'Bot '+i,hacker:hk,vida:hk?600:100,colete:0,arma:hk?'magnum':'pistola',mun:hk?99:12,rec:0,cad:0,kits:eh?1:0,cura:0,yaw:rnd(0,6.28),destino:null,pensa:0,reacao:0,lado:1,passo:0,eq:cs?(i<TM?0:1):undefined})}
  {const NV=['Kauã_BR','Lobo Cinza','Nathy','Mestre Zé','Rafa77','Sombra','Tio Chico','Ju Rainha'],cand=jog.filter(p=>p.bot&&!p.hacker&&p.eq===undefined);if(cand.length&&(window.__forcaV||Math.random()<.2)){const v=cand[Math.floor(Math.random()*cand.length)];v.verif=true;v.nome=NV[Math.floor(Math.random()*NV.length)]}}
  eu=jog[0];abates=0;capas=peitos=0;eu.yaw=Math.PI/4;recados=[];if(hi>=0)aviso('⚠ Um hacker entrou nesta partida!');$('espectar').hidden=true;alvoEsp=null;tempo=0;voo=0;pitch=-.25;yaw=Math.PI/4;mirando=atirando=false;emoteT=emoteLobby=0;
  zona={x:0,z:0,r:M*1.45,de:null,para:null,t:35,fase:0,fechando:false};
@@ -988,7 +994,12 @@ function comecar(){
  for(const p of jog){p.m.visible=false}
  estado='aviao';$('lobby').hidden=true;$('hud').hidden=false;$('solo').hidden=true;$('saltar').hidden=false;$('feed').textContent='';}
 }
-function saltar(){if(estado!='aviao')return;estado='queda';eu.x=lim(aviao.position.x,-M+5,M-5);eu.z=lim(aviao.position.z,-M+5,M-5);eu.y=aviao.position.y-3;eu.m.visible=true;
+ if(window.FGParty)FGParty.onGame(function(msg){
+  if(!msg||msg.kind!=='state'||!MODOS[modoAtual].online)return;
+  const p=jog.find(x=>x.netId===msg.id);if(!p||p===eu)return;
+  p.x=msg.x;p.y=msg.y;p.z=msg.z;p.yaw=msg.yaw;if(typeof msg.vida==='number')p.vida=Math.max(0,msg.vida);livrar(p);
+ });
+ function saltar(){if(estado!='aviao')return;estado='queda';eu.x=lim(aviao.position.x,-M+5,M-5);eu.z=lim(aviao.position.z,-M+5,M-5);eu.y=aviao.position.y-3;eu.m.visible=true;
  const q=new T.Group();const pq=PARAQUEDAS[visual.q];cx(q,pq[0],4,.25,1.8,0,3.8,0);cx(q,pq[1],1.2,.3,1.82,0,3.82,0);cx(q,0xeeeeee,.03,2,.03,-1.2,2.8,0).rotation.z=.5;cx(q,0xeeeeee,.03,2,.03,1.2,2.8,0).rotation.z=-.5;eu.m.add(q);eu.paraquedas=q;$('saltar').hidden=true;aplicarForcada()}
 function pousar(){estado='jogo';eu.y=0;eu.m.remove(eu.paraquedas);livrar(eu);for(const p of jog){p.m.visible=true;if(p.bot&&dist(p,eu)<45){p.x=lim(eu.x+(p.x<eu.x?-60:60),-M+5,M-5)}if(p.bot)livrar(p)}$('solo').hidden=false;pitch=-.05;aviso('Ache uma arma e sobreviva!')}
 
@@ -1633,6 +1644,7 @@ const idsLobby=['menu','partida','marca','perfil'];
 function atualizarSala(){const m=MODOS[modoAtual],f=1-Math.max(0,salaRest)/salaTot,n=Math.min(m.nj,1+Math.floor(f*(m.nj-1))+(f>.15?1:0));$('salaNum').textContent=Math.ceil(salaRest);$('salaInfo').textContent=m.n+' · '+n+'/'+m.nj+' jogadores';$('salaBarra').style.width=f*100+'%'}
 function abrirSala(){
   if(salaT||estado!='lobby')return;
+  if(MODOS[modoAtual].online&&(!partyState.code||partyState.members.length<2)){toast('Crie uma sala e aguarde pelo menos um amigo entrar');return}
   salaTot=salaRest=semRank()?5:10;
   for(const id of idsLobby)$(id).hidden=true;if(placa)placa.visible=false;$('sala').hidden=false;$('salaDica').textContent=DICAS[Math.random()*DICAS.length|0];atualizarSala();
   salaT=setInterval(()=>{salaRest-=.1;if(salaRest<=0)iniciarDaSala();else atualizarSala()},100);
@@ -1880,7 +1892,7 @@ function cargaQuadro(dt){
  if(c.fase==1&&t-c.t1>3.6)fecharCarga();
 }
 let antes=0;
-function quadro(t){const dt=Math.min(.05,(t-antes)/1000||0);antes=t;acerto-=dt;if(estado=='aviao'||estado=='queda'||estado=='jogo'||estado=='espectar'){passo(dt);if(estado!='fim')hud()}desenhar(dt);desenharESP();requestAnimationFrame(quadro)}
+function quadro(t){const dt=Math.min(.05,(t-antes)/1000||0);antes=t;acerto-=dt;if(estado=='aviao'||estado=='queda'||estado=='jogo'||estado=='espectar'){passo(dt);if(MODOS[modoAtual].online&&window.FGParty&&estado!='fim'){onlineTick+=dt;if(onlineTick>.08){onlineTick=0;FGParty.sendState(eu)}}if(estado!='fim')hud()}desenhar(dt);desenharESP();requestAnimationFrame(quadro)}
 
 $('iniciar').onclick=()=>{$('iniciar').blur();abrirSala()};$('denovo').onclick=irLobby;$('saltar').onclick=saltar;$('nome').onchange=()=>{salvar();fazerPlaca()};
 const hex=c=>'#'+c.toString(16).padStart(6,'0'),duas=(a,b)=>'linear-gradient('+hex(a)+' 60%,'+hex(b)+' 60%)';
@@ -2125,16 +2137,31 @@ $('desejo').onclick=()=>{if(!prova)return;const d=carteira.desejos,i=d.indexOf(p
 for(const [id,p] of[['ofertas','ofertas'],['passe','passe'],['missoes','missoes'],['eventos','eventos'],['armasBtn','armas']])$(id).onclick=()=>abrirPainel(p);
 
 /* ---------- modos e painel da direita ---------- */
-const MODOS={solo:{n:'Solo',nj:20,ic:'solo',d:'20 jogadores'},treino:{n:'Treino',nj:6,ic:'mira',d:'6 jogadores · sem patente'},cs:{n:'CS Ranqueado',nj:8,ic:'armas',d:'4 contra 4 · ranqueado',cs:true},custom:{n:'Sala personalizada',nj:12,ic:'amigos',d:'você define as regras'}};
+const MODOS={solo:{n:'Solo',nj:20,ic:'solo',d:'20 jogadores'},treino:{n:'Treino',nj:6,ic:'mira',d:'6 jogadores · sem patente'},duo:{n:'Duo online',nj:2,ic:'amigos',d:'você + 1 amigo',online:true},squad:{n:'Squad online',nj:4,ic:'amigos',d:'você + até 3 amigos',online:true},cs:{n:'CS Ranqueado',nj:8,ic:'armas',d:'4 contra 4 · ranqueado',cs:true},custom:{n:'Sala personalizada',nj:12,ic:'amigos',d:'você define as regras'}};
 let regras={dano:'ambos',gelo:true,nj:12};try{Object.assign(regras,JSON.parse(localStorage.getItem('ui3d_regras')||'{}'))}catch(e){}
 if(![6,12,20].includes(regras.nj))regras.nj=12;
 function ajustaCustom(){MODOS.custom.nj=regras.nj;MODOS.custom.cs=true;MODOS.custom.tam=regras.nj/2;MODOS.custom.d=(regras.nj/2)+'x'+(regras.nj/2)+' · 10 rounds · '+(regras.dano=='capa'?'só capa':'capa e corpo')+(regras.gelo?' · gelo':'')}
 ajustaCustom();
-const semRank=()=>modoAtual=='treino'||modoAtual=='custom',capaSo=()=>modoAtual=='custom'&&regras.dano=='capa';
+const semRank=()=>modoAtual=='treino'||modoAtual=='custom'||MODOS[modoAtual].online,capaSo=()=>modoAtual=='custom'&&regras.dano=='capa';
 let modoAtual='solo';try{modoAtual=localStorage.getItem('ui3d_modo')||'solo'}catch(e){}if(!MODOS[modoAtual])modoAtual='solo';
 function setModo(m){modoAtual=m;try{localStorage.setItem('ui3d_modo',m)}catch(e){}$('modo').textContent=MODOS[m].n+' · '+(MODOS[m].nj-1)+' bots';renderDir()}
 const AMIGOS=[['Capitão Rio',0,1],['Luna Zero',3,0],['Tigrão',1,1],['Ana Sombra',4,0],['Pedrinho',5,1]];
-let amigosOnline=[];
+let amigosOnline=[],partyState={code:'',mode:'',max:0,members:[],ready:false};
+function atualizarPartyTela(s){partyState=s||partyState;renderDir();}
+if(window.FGParty)FGParty.onChange(atualizarPartyTela);
+if(window.FGParty)FGParty.onInvite(async function(inv){
+  if(!confirm((inv.from&&inv.from.nome||'Um amigo')+' convidou você para um '+(inv.mode==='squad'?'Squad':'Duo')+'. Entrar agora?'))return;
+  try{partyState=await FGParty.join(inv.mode,inv.code);toast('Você entrou na sala '+partyState.code);renderDir()}catch(e){toast(e.message||'Não foi possível aceitar o convite')}
+});
+async function abrirPartyModo(m){
+  if(!window.FGParty){toast('O módulo online não carregou. Recarregue o jogo.');return}
+  modoAtual=m;renderDir();
+  const acao=prompt('Digite ENTRAR para usar um código de sala ou deixe vazio para criar uma sala '+MODOS[m].n+'.','');
+  try{partyState=(acao&&acao.trim().toLowerCase()=='entrar')?await FGParty.join(m,prompt('Digite o código de 6 caracteres da sala:')):await FGParty.create(m);toast('Sala '+MODOS[m].n+' criada: '+partyState.code);renderDir()}
+  catch(e){toast(e.message||'Não foi possível abrir a sala')}
+}
+async function convidarAmigo(f){try{if(!partyState.code)await abrirPartyModo(modoAtual=='squad'?'squad':'duo');if(partyState.code){await FGParty.invite(f);toast('Convite enviado para '+(f.nome||'seu amigo'))}}catch(e){toast(e.message||'Não foi possível enviar o convite')}}
+async function sairParty(){if(window.FGParty)await FGParty.leave();partyState={code:'',mode:'',max:0,members:[],ready:false};renderDir()}
 async function carregarAmigosOnline(){
   try{amigosOnline=window.FGCloud&&FGCloud.friends?await FGCloud.friends():[]}catch(e){amigosOnline=[]}
   renderDir();
@@ -2155,9 +2182,12 @@ function renderDir(){
   if(modoAtual=='custom'){const bt=(k,v,t)=>'<button data-r="'+k+':'+v+'" aria-pressed="'+(String(regras[k])==String(v))+'">'+t+'</button>';
    $('modos').insertAdjacentHTML('beforeend','<div class="regras"><h4>Regras da sala</h4>Dano<div class="seg">'+bt('dano','ambos','Capa e corpo')+bt('dano','capa','Só capa')+'</div>Paredes de gelo<div class="seg">'+bt('gelo',true,'Sim')+bt('gelo',false,'Não')+'</div>Jogadores<div class="seg">'+[6,12,20].map(n=>bt('nj',n,n+' · '+(n/2)+'x'+(n/2))).join('')+'</div></div>');
    $('modos').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.r.split(':');regras[k]=k=='nj'?+v:k=='gelo'?v=='true':v;try{localStorage.setItem('ui3d_regras',JSON.stringify(regras))}catch(e){}ajustaCustom();setModo('custom')})}
-  $('modos').querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>setModo(b.dataset.modo));
-  $('amigos').innerHTML='<h4>'+ico('amigos')+' Amigos</h4><button id="adicionarAmigo" class="acaoAmigo">＋ Adicionar por ID</button>'+(amigosOnline.length?amigosOnline.map(f=>'<div class="amigo" title="ID: '+String(f.jogador_id||'').replace(/"/g,'')+'"><i style="--on:#8a97a3">'+(f.avatar||'🦅')+'</i><span>'+String(f.nome||'Jogador').replace(/[<>&]/g,'')+'<small>ID: '+String(f.jogador_id||'').replace(/[<>&]/g,'')+'</small></span><button class="removerAmigo" data-amigo="'+String(f.id||'').replace(/"/g,'')+'" aria-label="Remover amigo">×</button></div>').join(''):'<p class="vazioAmigos">Adicione amigos usando o ID da conta.</p>')+'<div class="amigosBots"><small>Treino offline</small>'+AMIGOS.slice(0,2).map(([n,a])=>'<span>'+AVATARES[a]+' '+n+'</span>').join('')+'</div>';
+  $('modos').querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>MODOS[b.dataset.modo].online?abrirPartyModo(b.dataset.modo):setModo(b.dataset.modo));
+  const party=partyState.code?'<div class="partyBox"><b>'+MODOS[partyState.mode].n+' · '+partyState.code+'</b><small>'+partyState.members.length+'/'+partyState.max+' conectados</small><button id="sairParty">Sair da sala</button></div>':'';
+  $('amigos').innerHTML='<h4>'+ico('amigos')+' Amigos</h4><button id="adicionarAmigo" class="acaoAmigo">＋ Adicionar por ID</button>'+party+(amigosOnline.length?amigosOnline.map(f=>'<div class="amigo" title="ID: '+String(f.jogador_id||'').replace(/"/g,'')+'"><i style="--on:#8a97a3">'+(f.avatar||'🦅')+'</i><span>'+String(f.nome||'Jogador').replace(/[<>&]/g,'')+'<small>ID: '+String(f.jogador_id||'').replace(/[<>&]/g,'')+'</small></span><button class="convidarAmigo" data-amigo="'+String(f.id||'').replace(/"/g,'')+'">Convidar</button><button class="removerAmigo" data-amigo="'+String(f.id||'').replace(/"/g,'')+'" aria-label="Remover amigo">×</button></div>').join(''):'<p class="vazioAmigos">Adicione amigos usando o ID da conta.</p>')+'<div class="amigosBots"><small>Treino offline</small>'+AMIGOS.slice(0,2).map(([n,a])=>'<span>'+AVATARES[a]+' '+n+'</span>').join('')+'</div>';
   const add=$('adicionarAmigo');if(add)add.onclick=adicionarAmigoPorId;
+  const sair=$('sairParty');if(sair)sair.onclick=sairParty;
+  $('amigos').querySelectorAll('.convidarAmigo').forEach(b=>b.onclick=()=>{const f=amigosOnline.find(x=>String(x.id)==String(b.dataset.amigo));if(f)convidarAmigo(f)});
   $('amigos').querySelectorAll('.removerAmigo').forEach(b=>b.onclick=()=>removerAmigo(b.dataset.amigo));
 }
 $('dirAba').onclick=()=>$('dir').classList.toggle('fechado');
