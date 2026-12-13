@@ -2365,7 +2365,7 @@ function montarLobby(){
   setModo(modoAtual);mostrarMoedas();
 }
 const pular=()=>{if(estado=='jogo'&&eu.y<=0){eu.vy=mod.pulo?13:6.5;sfx('pulo')}},mira=()=>{mirando=!mirando},trocar=()=>{const i=estado=='jogo'&&perto();if(i)pegar(eu,i)};
-for(const [id,fn] of [['pular',pular],['mirar',mira],['recarregar',()=>recarregar(eu)],['curar',()=>curar(eu)],['gelo',colocarGelo],['trocar',trocarArma],['pegar',trocar]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
+for(const [id,fn] of [['pular',pular],['mirar',mira],['recarregar',()=>recarregar(eu)],['curar',()=>curar(eu)],['gelo',colocarGelo],['trocar',trocarArma],['pegar',trocar]]){const el=$(id);if(el)el.addEventListener('pointerdown',e=>{e.preventDefault();fn()})}
 /* botão de tiro: segurar atira, arrastar mira */
 $('fogo').addEventListener('pointerdown',e=>{e.preventDefault();$('fogo').setPointerCapture(e.pointerId);atirando=true;olhares[e.pointerId]={x:e.clientX,y:e.clientY,fogo:true}});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur();if(estado=='lobby'){arrasto={id:e.pointerId,x:e.clientX};return}cv.setPointerCapture(e.pointerId);
