@@ -290,7 +290,8 @@ const falha=m=>{$('erro').textContent=m;$('erro').hidden=false;$('lobby').hidden
 if(!window.THREE)return falha('Não foi possível carregar o motor 3D. Confira a internet e recarregue a página.');
 const T=THREE,cv=$('c');let ren;
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return falha('Este aparelho ou navegador não conseguiu abrir gráficos 3D.')}
-ren.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ ren.setClearColor(0x19324d,1);
 const cena=new T.Scene();cena.fog=new T.Fog(0xbfe3ee,110,430);
 const cam=new T.PerspectiveCamera(65,1,.2,900);
 cena.add(new T.HemisphereLight(0xe4f2ff,0x6b7a45,.86));const sol=new T.DirectionalLight(0xffeccb,.78);sol.position.set(60,120,40);cena.add(sol);const contra=new T.DirectionalLight(0x9fc4ff,.3);contra.position.set(-50,40,-70);cena.add(contra);
