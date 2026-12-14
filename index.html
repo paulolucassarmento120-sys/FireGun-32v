@@ -280,7 +280,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=party-airdrop-20261214-v9"></script>
+<script src="assets/js/firegun-online.js?v=party-airdrop-20261214-v10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1052,6 +1052,7 @@ function comecar(){
 if(window.FGParty)FGParty.onGame(function(msg){
   if(!msg||!MODOS[modoAtual].online)return;
   if(msg.kind==='jump'){if(estado==='aviao')saltar(true);return}
+  if(msg.kind==='damage'){if(msg.victim===FGParty.me().id&&eu.vida>0){const atacante=jog.find(x=>x.netId===msg.attacker)||null;eu.capa=!!msg.head;ferir(eu,+msg.amount||0,atacante)}return}
   if(msg.kind==='kill'){aviso((msg.attackerName||'Aliado')+(msg.head?' acertou na cabeça de ':' eliminou ')+(msg.victimName||'um inimigo'),!!msg.head);return}
   if(msg.kind!=='state')return;
   const p=jog.find(x=>x.netId===msg.id);if(!p||p===eu)return;
@@ -1170,7 +1171,7 @@ function disparo(p,o,d,min){
  if(hitO&&hitO.gelo)danoGelo(hitO.gelo,a.dano);
  traco({x:p.x,y:p.y+1.2,z:p.z},{x:o.x+d.x*melhor,y:o.y+d.y*melhor,z:o.z+d.z*melhor},a.cor);
  if(a.area){explodir(p,{x:o.x+d.x*melhor,y:o.y+d.y*melhor,z:o.z+d.z*melhor},a);return}
-  if(alvo){const cabeca=(mod.hs&&p===eu)||o.y+d.y*melhor>alvo.y+1.55;if(p===eu){acerto=.15;sfx(cabeca?'capa':'acerto')}const dano=a.dano*(cabeca?1.7:1)*(p.bot?(p.verif?.78:.55):1)*(p.hacker?100:1)*(capaSo()&&!cabeca&&!p.hacker?0:1);if(p===eu&&capaSo()&&!cabeca&&tempo-ultCapaAv>3){ultCapaAv=tempo;aviso('Nesta sala só vale tiro na cabeça (capa)')}if(p===eu)numeroDano(alvo,mod.tiro?999:dano,cabeca);alvo.capa=cabeca;ferir(alvo,dano,p)}
+  if(alvo){const cabeca=(mod.hs&&p===eu)||o.y+d.y*melhor>alvo.y+1.55;if(p===eu){acerto=.15;sfx(cabeca?'capa':'acerto')}const dano=a.dano*(cabeca?1.7:1)*(p.bot?(p.verif?.78:.55):1)*(p.hacker?100:1)*(capaSo()&&!cabeca&&!p.hacker?0:1);if(p===eu&&capaSo()&&!cabeca&&tempo-ultCapaAv>3){ultCapaAv=tempo;aviso('Nesta sala só vale tiro na cabeça (capa)')}if(p===eu)numeroDano(alvo,mod.tiro?999:dano,cabeca);alvo.capa=cabeca;ferir(alvo,dano,p);if(p===eu&&MODOS[modoAtual].online&&alvo.netId&&window.FGParty)FGParty.damage(alvo,mod.tiro?999:dano,cabeca)}
 }
 function explodir(p,pt,a){
  const esf=new T.Mesh(new T.SphereGeometry(a.area*.55,12,8),new T.MeshBasicMaterial({color:0xff9a3d,transparent:true,opacity:.75}));esf.position.set(pt.x,pt.y,pt.z);mundo.add(esf);tracos.push({l:esf,t:.3});
@@ -1802,7 +1803,8 @@ function passo(dt){
  for(const r of recados)r.t-=dt;recados=recados.filter(r=>r.t>0);
  const vivos=jog.filter(p=>p.vida>0).length;
  const equipeViva=eu&&eu.eq!==undefined?jog.some(p=>p.vida>0&&p.eq===eu.eq):eu&&eu.vida>0;
- if(MODOS[modoAtual].online&&!modoCS()&&!equipeViva&&(estado=='jogo'||estado=='espectar')){acabar(false,vivos);return}
+ const inimigoVivo=eu&&eu.eq!==undefined&&jog.some(p=>p.vida>0&&p.eq!==eu.eq);
+ if(MODOS[modoAtual].online&&!modoCS()&&(estado=='jogo'||estado=='espectar')){if(!equipeViva){acabar(false,vivos);return}if(!inimigoVivo){acabar(true,vivos);return}}
  if(!modoCS()&&(estado=='jogo'||estado=='espectar')&&vivos<=6){const hk=jog.find(p=>p.hacker&&p.vida>0);if(hk)banirHacker(hk)}
  if(modoCS()){const a0=jog.filter(p=>p.vida>0&&p.eq==0).length,a1=jog.filter(p=>p.vida>0&&p.eq==1).length;
   if(estado=='jogo'&&eu.vida<=0)morrer(vivos);
