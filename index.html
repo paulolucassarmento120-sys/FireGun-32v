@@ -974,6 +974,8 @@ function fundir(grupo){
 }
 
 function criarMundo(){
+ const sincronizarMapa=!!(window.FGParty&&(modoAtual==='x1'||modoAtual==='x2')),randomOriginal=Math.random;let semente=0;
+ if(sincronizarMapa){const chave=String(FGParty.state().code||modoAtual);for(let i=0;i<chave.length;i++)semente=((semente*31)+chave.charCodeAt(i))>>>0;semente=semente||0x6d2b79f5;Math.random=()=>{semente=(semente*1664525+1013904223)>>>0;return semente/4294967296}}
  if(mundo){cena.remove(mundo);mundo.traverse&&mundo.traverse(o=>{if(o.userData&&o.userData.fundida)o.geometry.dispose()})}
  mundo=new T.Group();cena.add(mundo);obst=[];itens=[];tracos=[];
  const f=new T.Group();
@@ -1010,7 +1012,7 @@ function criarMundo(){
  const tipos=['fuzil','smg','escopeta','precisao','kit','magnum','colete','metra','kit','auto','semi','fuzil','colete','kit','bazuca','smg'];
  for(let i=0;i<150;i++)criarItem(tipos[i%16],lugar(2));
  muroZona=new T.Mesh(new T.CylinderGeometry(1,1,1,64,1,true),new T.MeshBasicMaterial({color:0x7b3fd4,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false,fog:false}));mundo.add(muroZona);
- aviao=criarAviao();mundo.add(aviao);
+ aviao=criarAviao();mundo.add(aviao);if(sincronizarMapa)Math.random=randomOriginal;
 }
 function criarItem(tipo,p){
  const g=new T.Group();g.position.set(p.x,.5,p.z);
