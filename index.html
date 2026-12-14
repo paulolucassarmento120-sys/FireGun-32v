@@ -280,7 +280,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=party-airdrop-20261214-v10"></script>
+<script src="assets/js/firegun-online.js?v=party-airdrop-20261214-v11"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1052,6 +1052,7 @@ function comecar(){
 if(window.FGParty)FGParty.onGame(function(msg){
   if(!msg||!MODOS[modoAtual].online)return;
   if(msg.kind==='jump'){if(estado==='aviao')saltar(true);return}
+  if(msg.kind==='gelo'){if(msg.id!==FGParty.me().id)colocarGelo(true,+msg.x,+msg.z,+msg.yaw);return}
   if(msg.kind==='damage'){if(msg.victim===FGParty.me().id&&eu.vida>0){const atacante=jog.find(x=>x.netId===msg.attacker)||null;eu.capa=!!msg.head;ferir(eu,+msg.amount||0,atacante)}return}
   if(msg.kind==='kill'){aviso((msg.attackerName||'Aliado')+(msg.head?' acertou na cabeça de ':' eliminou ')+(msg.victimName||'um inimigo'),!!msg.head);return}
   if(msg.kind!=='state')return;
@@ -1143,12 +1144,12 @@ function danoGelo(w,dn){
  if(w.hp<=0)return;w.hp-=dn;const f=Math.max(0,w.hp/w.hp0);for(const m of w.ms)m.opacity=Math.max(.3,.35+.5*f);w.rach.visible=f<.65;cacosGelo(w.m.position.x,.6,w.m.position.z,3,3);
  if(w.hp<=0){for(const o of w.obs){const i=obst.indexOf(o);if(i>=0)obst.splice(i,1)}cacosGelo(w.m.position.x,.4,w.m.position.z,24,6);mundo.remove(w.m);sfx('boom',.25)}
 }
-function colocarGelo(){
- if(estado!='jogo'||gelosRest<=0||eu.vida<=0||tempo-ultGelo<1.2)return;
- const fx=Math.sin(yaw),fz=Math.cos(yaw),cx0=eu.x+fx*2.8,cz0=eu.z+fz*2.8,tx=Math.cos(yaw),tz=-Math.sin(yaw);
- if(Math.abs(cx0)>M-2||Math.abs(cz0)>M-2){toast('Sem espaço aqui');return}
- gelosRest--;ultGelo=tempo;$('gelos').textContent=gelosRest>1e6?'∞':gelosRest;
- const g=new T.Group();g.position.set(cx0,0,cz0);g.rotation.y=yaw;mundo.add(g);const ms=matsGelo(),al=[2.2,3,3.7,3,2.4],xs=[-1.8,-.9,0,.9,1.8];
+function colocarGelo(remoto=false,px=0,pz=0,pr=0){
+ if(!remoto&&(estado!='jogo'||gelosRest<=0||eu.vida<=0||tempo-ultGelo<1.2))return;
+ const rot=remoto?pr:yaw,fx=Math.sin(rot),fz=Math.cos(rot),cx0=remoto?px:eu.x+fx*2.8,cz0=remoto?pz:eu.z+fz*2.8,tx=Math.cos(rot),tz=-Math.sin(rot);
+ if(!remoto&&((Math.abs(cx0)>M-2||Math.abs(cz0)>M-2))){toast('Sem espaço aqui');return}
+ if(!remoto){gelosRest--;ultGelo=tempo;$('gelos').textContent=gelosRest>1e6?'∞':gelosRest;if(MODOS[modoAtual].online&&window.FGParty)FGParty.gelo(cx0,cz0,rot)}
+ const g=new T.Group();g.position.set(cx0,0,cz0);g.rotation.y=rot;mundo.add(g);const ms=matsGelo(),al=[2.2,3,3.7,3,2.4],xs=[-1.8,-.9,0,.9,1.8];
  al.forEach((h,i)=>{const pl=peca(g,caixaG,0xffffff,.95,h,.6,xs[i],h/2,0);pl.material=ms[i%3];pl.rotation.z=i%2?.05:-.05;const t=peca(g,coneG,0xffffff,.55,.9+(i%2)*.4,.55,xs[i],h+.35,0);t.material=ms[(i+1)%3];t.rotation.z=i%2?-.08:.08});
  const base=peca(g,caixaG,0xffffff,4.8,.14,1.5,0,.07,0);base.material=ms[2];
  const nuc=peca(g,caixaG,0xffffff,4.2,2.6,.14,0,1.6,0);nuc.material=new T.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.22,depthWrite:false});
