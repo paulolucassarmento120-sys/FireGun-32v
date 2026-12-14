@@ -1055,6 +1055,7 @@ if(window.FGParty)FGParty.onGame(function(msg){
   if(!msg||!MODOS[modoAtual].online)return;
   if(msg.kind==='jump'){if(estado==='aviao')saltar(true);return}
   if(msg.kind==='gelo'){if(msg.id!==FGParty.me().id)colocarGelo(true,+msg.x,+msg.z,+msg.yaw);return}
+  if(msg.kind==='round'){if(rodada&&msg.round===rodada.n)fimRound(+msg.winner===eu.eq,true,msg);return}
   if(msg.kind==='damage'){if(msg.victim===FGParty.me().id&&eu.vida>0){const atacante=jog.find(x=>x.netId===msg.attacker)||null;eu.capa=!!msg.head;ferir(eu,+msg.amount||0,atacante)}return}
   if(msg.kind==='kill'){aviso((msg.attackerName||'Aliado')+(msg.head?' acertou na cabeça de ':' eliminou ')+(msg.victimName||'um inimigo'),!!msg.head);return}
   if(msg.kind!=='state')return;
@@ -1114,9 +1115,14 @@ function posicionarCS(p,i,TM){const t=i<TM?-1:1,k=i<TM?i:i-TM,sp=baseDe(TM).sp;p
 let tRound=0;
 function msgRound(t){const el=$('roundMsg');el.firstChild.textContent=t;el.hidden=false;clearTimeout(tRound);tRound=setTimeout(()=>{el.hidden=true},2400)}
 function limparGelos(){for(const w of paredesGelo){for(const o of w.obs){const i=obst.indexOf(o);if(i>=0)obst.splice(i,1)}mundo.remove(w.m)}paredesGelo.length=0}
-function fimRound(win){
- const r=rodada,vencedor=win?eu.eq:1-eu.eq;r.pausa=true;r.ult=win?1:0;r.p[vencedor===0?0:1]++;$('lojaP').hidden=true;$('lojaBt').hidden=true;atirando=false;const fim=r.p[0]>=r.meta||r.p[1]>=r.meta;
- msgRound((win?'ROUND GANHO':'ROUND PERDIDO')+' · '+r.p[0]+' x '+r.p[1]);sfx(win?'vitoria':'derrota');
+function souHostRound(){if(!window.FGParty)return true;const s=FGParty.state(),ids=(s.members||[]).map(p=>String(p.id||'')).filter(Boolean).sort();return ids.length?ids[0]===String(FGParty.me().id):true}
+function fimRound(win,remoto=false,msg){
+ const r=rodada;if(!r||r.pausa)return;if(MODOS[modoAtual].online&&!remoto&&!souHostRound())return;
+ const vencedor=remoto?+msg.winner:(win?eu.eq:1-eu.eq);r.pausa=true;r.ult=vencedor===eu.eq?1:0;
+ if(remoto&&Array.isArray(msg.score)&&msg.score.length>=2)r.p=[Math.max(0,+msg.score[0]||0),Math.max(0,+msg.score[1]||0)];else r.p[vencedor===0?0:1]++;
+ if(MODOS[modoAtual].online&&!remoto&&window.FGParty)FGParty.round({round:r.n,winner:vencedor,score:r.p,meta:r.meta});
+ $('lojaP').hidden=true;$('lojaBt').hidden=true;atirando=false;const fim=r.p[0]>=r.meta||r.p[1]>=r.meta,ganhou=eu.eq===vencedor;
+ msgRound((ganhou?'ROUND GANHO':'ROUND PERDIDO')+' · '+r.p[0]+' x '+r.p[1]);sfx(ganhou?'vitoria':'derrota');
  setTimeout(()=>{if(rodada!==r||(estado!='jogo'&&estado!='espectar'))return;if(fim)acabar((eu.eq===0?r.p[0]:r.p[1])>=r.meta,jog.filter(p=>p.vida>0).length);else iniciarRound()},fim?1800:2600);
 }
 function iniciarRound(){
