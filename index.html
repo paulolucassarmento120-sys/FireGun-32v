@@ -1113,9 +1113,9 @@ let tRound=0;
 function msgRound(t){const el=$('roundMsg');el.firstChild.textContent=t;el.hidden=false;clearTimeout(tRound);tRound=setTimeout(()=>{el.hidden=true},2400)}
 function limparGelos(){for(const w of paredesGelo){for(const o of w.obs){const i=obst.indexOf(o);if(i>=0)obst.splice(i,1)}mundo.remove(w.m)}paredesGelo.length=0}
 function fimRound(win){
- const r=rodada;r.pausa=true;r.ult=win?1:0;r.p[win?0:1]++;$('lojaP').hidden=true;$('lojaBt').hidden=true;atirando=false;const fim=r.p[0]>=r.meta||r.p[1]>=r.meta;
+ const r=rodada,vencedor=win?eu.eq:1-eu.eq;r.pausa=true;r.ult=win?1:0;r.p[vencedor===0?0:1]++;$('lojaP').hidden=true;$('lojaBt').hidden=true;atirando=false;const fim=r.p[0]>=r.meta||r.p[1]>=r.meta;
  msgRound((win?'ROUND GANHO':'ROUND PERDIDO')+' · '+r.p[0]+' x '+r.p[1]);sfx(win?'vitoria':'derrota');
- setTimeout(()=>{if(rodada!==r||(estado!='jogo'&&estado!='espectar'))return;if(fim)acabar(r.p[0]>=r.meta,jog.filter(p=>p.vida>0).length);else iniciarRound()},fim?1800:2600);
+ setTimeout(()=>{if(rodada!==r||(estado!='jogo'&&estado!='espectar'))return;if(fim)acabar((eu.eq===0?r.p[0]:r.p[1])>=r.meta,jog.filter(p=>p.vida>0).length);else iniciarRound()},fim?1800:2600);
 }
 function iniciarRound(){
  const r=rodada,TM=MODOS[modoAtual].tam||4;r.n++;
@@ -1809,7 +1809,7 @@ function passo(dt){
  if(!modoCS()&&(estado=='jogo'||estado=='espectar')&&vivos<=6){const hk=jog.find(p=>p.hacker&&p.vida>0);if(hk)banirHacker(hk)}
  if(modoCS()){const a0=jog.filter(p=>p.vida>0&&p.eq==0).length,a1=jog.filter(p=>p.vida>0&&p.eq==1).length;
   if(estado=='jogo'&&eu.vida<=0)morrer(vivos);
-  if((estado=='jogo'||estado=='espectar')&&(a0==0||a1==0)&&!(rodada&&rodada.pausa)){if(rodada)fimRound(a1==0&&a0>0);else acabar(a1==0&&a0>0,vivos)}
+  if((estado=='jogo'||estado=='espectar')&&(a0==0||a1==0)&&!(rodada&&rodada.pausa)){const venceuMinhaEquipe=eu.eq===0?a1==0&&a0>0:a0==0&&a1>0;if(rodada)fimRound(venceuMinhaEquipe);else acabar(venceuMinhaEquipe,vivos)}
   if(rodada&&!rodada.pausa){if(rodada.fechada){rodada.espera-=dt;const n=Math.ceil(rodada.espera);if(rodada.espera<=0)abrirBarreiras();else if(n!=rodada.ultN){rodada.ultN=n;msgRound('Barreira abre em '+n+' s · compre armas')}if(matBarr)matBarr.opacity=.2+.08*Math.sin(tempo*4)}
    $('lojaBt').hidden=!(eu.vida>0&&estado=='jogo'&&dentroBase(eu)&&!(modoAtual==='x1'&&rodada.n===1));if($('lojaBt').hidden)$('lojaP').hidden=true}}
  else if(estado=='jogo'&&eu.vida<=0)morrer(vivos);
