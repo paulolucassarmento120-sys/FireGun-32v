@@ -280,7 +280,7 @@ body.editando .acao{outline:2px dashed var(--ouro);touch-action:none}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/firegun-cloud.js?v=friends-20261213-f8cf6dc"></script>
-<script src="assets/js/firegun-online.js?v=party-airdrop-20261214-v8"></script>
+<script src="assets/js/firegun-online.js?v=party-airdrop-20261214-v9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1026,7 +1026,7 @@ function comecar(){
  cv.style.pointerEvents='auto';cena.background=ceuDia;salvar();criarMundo();lobby.visible=false;jog=[];
  const online=!!MODOS[modoAtual].online;
  let membros=online&&window.FGParty?FGParty.state().members.slice():[];
- if(online){const meu=FGParty.me().id;membros.sort((a,b)=>(a.id===meu?-1:0)-(b.id===meu?-1:0));if(membros.length<2){toast('Entre com pelo menos um amigo na sala antes de iniciar');irLobby();return}}
+ if(online){membros.sort((a,b)=>String(a.id).localeCompare(String(b.id)));if(membros.length<2){toast('Entre com pelo menos um amigo na sala antes de iniciar');irLobby();return}}
  rodada=(modoAtual=='custom'||modoAtual=='x1')?{n:1,p:[0,0],pausa:false,meta:10,fechada:true,espera:15,grana:4000,ult:0}:null;paredesGelo.length=0;if(typeof partGelo!='undefined')partGelo.length=0;
  const ehBR=!MODOS[modoAtual].cs&&modoAtual!='custom';
  gelosRest=modoAtual=='custom'?(regras.gelo?(rodada?4:6):0):(ehBR?1e9:(MODOS[modoAtual].cs?3:0));$('gelo').hidden=!gelosRest;$('gelos').textContent=gelosRest>1e6?'∞':gelosRest;
@@ -1038,7 +1038,7 @@ function comecar(){
   const equipe=online?(aliado?(modoAtual==='x1'&&i>0?1:0):(modoAtual==='x1'?1:1+Math.floor((i-membros.length)/4))):(cs?(i<TM?0:1):undefined);
   jog.push({x:p.x,z:p.z,y:hk?14:0,vy:0,m,bot:!eh&&!aliado,aliado,netId:membro&&membro.id,nome:eh?($('nome').value.trim()||'Jogador'):aliado?(membro.nome||'Amigo'):online?'Inimigo '+(i-membros.length+1):hk?'HACKER':cs?(i<TM?'Aliado '+i:'Inimigo '+(i-TM+1)):'Bot '+i,hacker:hk,vida:hk?600:100,colete:0,arma:hk?'magnum':'pistola',mun:hk?99:12,rec:0,cad:0,kits:eh?1:0,cura:0,yaw:rnd(0,6.28),destino:null,pensa:0,reacao:0,lado:1,passo:0,remoteMoving:false,derrubado:false,quedaT:0,revivendo:0,eq:equipe})}
  {const NV=['Kauã_BR','Lobo Cinza','Nathy','Mestre Zé','Rafa77','Sombra','Tio Chico','Ju Rainha'],cand=jog.filter(p=>p.bot&&!p.hacker);for(const q of jog)if(q.bot&&!q.hacker)q.hab=rnd(.25,.65);if(cand.length){const v=cand[Math.floor(Math.random()*cand.length)];v.verif=true;v.nome=NV[Math.floor(Math.random()*NV.length)];v.estilo=Math.random()<.5?'insta':'free';v.hab=v.estilo=='insta'?.72:.68;v.arma=v.estilo=='insta'?'semi':'smg';v.mun=ARMAS[v.arma].pente}}
- eu=jog[0];abates=0;capas=peitos=0;eu.yaw=Math.PI/4;recados=[];if(hi>=0)aviso('⚠ Um hacker entrou nesta partida!');$('espectar').hidden=true;alvoEsp=null;tempo=0;voo=0;pitch=-.25;yaw=Math.PI/4;mirando=atirando=false;emoteT=emoteLobby=0;
+ eu=online&&window.FGParty?jog.find(p=>p.netId===FGParty.me().id)||jog[0]:jog[0];abates=0;capas=peitos=0;eu.yaw=Math.PI/4;recados=[];if(hi>=0)aviso('⚠ Um hacker entrou nesta partida!');$('espectar').hidden=true;alvoEsp=null;tempo=0;voo=0;pitch=-.25;yaw=Math.PI/4;mirando=atirando=false;emoteT=emoteLobby=0;
  zona={x:0,z:0,r:M*1.45,de:null,para:null,t:35,fase:0,fechando:false};
   if(modoCS()){
    jog.forEach((p,i)=>{posicionarCS(p,i,TM);p.m.visible=true;const primeiraPistola=modoAtual==='x1'&&rodada&&rodada.n===1;p.arma=primeiraPistola?'pistola':(p===eu&&armaForcada)?armaForcada:'fuzil';p.mun=ARMAS[p.arma].pente;p.colete=50;p.kits=1;livrar(p)});
@@ -1645,7 +1645,7 @@ function imaMira(dt){
  alvoMira=null;const F=cfg.ima;
  if(!F||mod.mira||!(atirando||teclas.f||mirando))return;
  const o=olho(),LW=[0,.17,.27][F],AH=[0,.2,.3][F];let melhor=null,menor=1;
- for(const q of jog){if(!q.bot||q.vida<=0||(eu.eq!==undefined&&q.eq===eu.eq))continue;
+ for(const q of jog){const alvoOnline=modoAtual==='x1'&&q.aliado&&q!==eu;if((!q.bot&&!alvoOnline)||q.vida<=0||(eu.eq!==undefined&&q.eq===eu.eq))continue;
   const dx=q.x-o.x,dz=q.z-o.z,dh=Math.hypot(dx,dz);if(dist(eu,q)>Math.min(90,ARMAS[eu.arma].alc))continue;
   const lado=difAng(Math.atan2(dx,dz),yaw),alto=Math.atan2(q.y+1.25-o.y,dh)-pitch,erro=Math.hypot(lado/LW,alto/AH);
   if(erro<menor&&visivel(eu,q)){menor=erro;melhor={q,lado,dh}}}
