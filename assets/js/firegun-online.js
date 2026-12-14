@@ -24,9 +24,13 @@
     await new Promise(function (resolve, reject) { invites.subscribe(function (status) { if (status === 'SUBSCRIBED') resolve(); else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') reject(new Error('Não foi possível conectar aos convites online.')); }); });
   }
   function notify() { state.members = channel ? Object.values(channel.presenceState()).flat().map(function (x) { return x.player || x; }) : []; state.ready = state.members.length >= 2; onChange(JSON.parse(JSON.stringify(state))); }
-  function validMode(mode) { return mode === 'duo' ? { max: 2, name: 'Duo' } : mode === 'squad' ? { max: 4, name: 'Squad' } : mode === 'x1' ? { max: 2, name: 'X1' } : mode === 'x2' ? { max: 4, name: 'X2' } : null; }
+  function normalizeMode(mode) {
+    var value = String(mode == null ? '' : mode).trim().toLowerCase().replace(/[\s_-]+/g, '');
+    return value === 'duo' ? 'duo' : value === 'squad' ? 'squad' : value === 'x1' ? 'x1' : value === 'x2' ? 'x2' : '';
+  }
+  function validMode(mode) { mode = normalizeMode(mode); return mode === 'duo' ? { max: 2, name: 'Duo' } : mode === 'squad' ? { max: 4, name: 'Squad' } : mode === 'x1' ? { max: 2, name: 'X1' } : mode === 'x2' ? { max: 4, name: 'X2' } : null; }
   async function connect(mode, code, rankType) {
-    var m = validMode(mode); if (!m) throw new Error('Modo online inválido.');
+    mode = normalizeMode(mode); var m = validMode(mode); if (!m) throw new Error('Modo online inválido.');
     if (channel) await leave();
     await ensureInvites();
     state = { code: code || makeCode(), mode: mode, max: m.max, members: [], ready: false, rankType: rankType === 'cs' ? 'cs' : 'br' };
@@ -39,8 +43,8 @@
     await new Promise(function (resolve, reject) { channel.subscribe(async function (status) { if (status === 'SUBSCRIBED') { var avatar = me(); avatar.visual = window.__FG_GET_VISUAL ? window.__FG_GET_VISUAL() : null; await channel.track({ player: avatar, mode: mode, rankType: state.rankType }); resolve(); } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') reject(new Error('Não foi possível entrar na sala online.')); }); });
     notify(); return state;
   }
-  async function create(mode, rankType) { return connect(mode, makeCode(), rankType); }
-  async function join(mode, code, rankType) { code = String(code || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) throw new Error('Código da sala inválido.'); return connect(mode, code, rankType); }
+  async function create(mode, rankType) { mode = normalizeMode(mode); return connect(mode, makeCode(), rankType); }
+  async function join(mode, code, rankType) { mode = normalizeMode(mode); code = String(code || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) throw new Error('Código da sala inválido.'); return connect(mode, code, rankType); }
   async function start() { await ensureInvites(); return true; }
   async function leave() { if (channel) { try { await channel.untrack(); await client.removeChannel(channel); } catch (e) {} } channel = null; state = { code: '', mode: '', max: 0, members: [], ready: false }; onChange(state); }
   function invite(friend) { if (!channel) throw new Error('Crie ou entre em uma sala primeiro.'); return invites.send({ type: 'broadcast', event: 'invite', payload: { from: me(), to: String(friend && (friend.id || friend.jogador_id)), code: state.code, mode: state.mode, rankType: state.rankType } }); }
