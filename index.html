@@ -1360,7 +1360,7 @@ function resgatarPresente(codigo){
 }
 $('presenteFechar').onclick=()=>{$('presente').hidden=true};
 function opcoesPresente(){
- const t=$('gerTipo').value,numero=t=='moedas'||t=='diamantes',lista=t=='skin'?SKINS.map((s,i)=>[i,s.n]):t=='emote'?EMOTES.map(e=>[e.id,e.n]):t=='item'?todosIds().map(id=>[id,info(id).nome]):null;
+ const t=$('gerTipo').value,numero=t=='moedas'||t=='diamantes',lista=t=='skin'?SKINS.map((s,i)=>[i,s.n]):t=='emote'?EMOTES.map(e=>[e.id,e.id=='verificado'?'✓ Emote Verificado':e.n]):t=='item'?todosIds().map(id=>[id,info(id).nome]):null;
  $('gerQuantia').hidden=!numero;$('gerItem').hidden=!lista;$('gerItem').textContent='';
  for(const [valor,nome] of lista||[]){const o=document.createElement('option');o.value=valor;o.textContent=nome;$('gerItem').append(o)}
  $('gerSaida').textContent='';$('gerCopiar').hidden=true;$('gerErro').textContent='';
@@ -1503,7 +1503,7 @@ function listarPatentes(){
 const EMOTES=[
  {id:'ginga',n:'Ginga',preco:300,dur:6,ic:'♪'},{id:'polichinelo',n:'Polichinelo',preco:200,dur:5,ic:'✕'},{id:'agacha',n:'Sobe e desce',preco:350,dur:5,ic:'↕'},
  {id:'furacao',n:'Furacão',preco:400,dur:5,ic:'🌀'},{id:'robo',n:'Robô',preco:450,dur:6,ic:'⚙'},{id:'bandeira',n:'Bandeirão',preco:500,dur:6,ic:'⚑'},
- {id:'fogos',n:'Show de fogos',preco:800,dur:7,ic:'✺'},{id:'trono',n:'Trono do rei',preco:1200,dur:7,ic:'♛'},{id:'anjo',n:'Ascensão angelical',preco:5000,dur:12,ic:'👼',diamante:true},{id:'despertar',n:'Despertar do Ninja',preco:0,dur:2.4,ic:'🥷',royal:true}];
+ {id:'fogos',n:'Show de fogos',preco:800,dur:7,ic:'✺'},{id:'trono',n:'Trono do rei',preco:1200,dur:7,ic:'♛'},{id:'verificado',n:'Verificado',preco:1000,dur:6,ic:'✓'},{id:'anjo',n:'Ascensão angelical',preco:5000,dur:12,ic:'👼',diamante:true},{id:'despertar',n:'Despertar do Ninja',preco:0,dur:2.4,ic:'🥷',royal:true}];
 const emoteDe=id=>EMOTES.find(e=>e.id===id);
 let emoteT=0,emoteLobby=0,emoteAtual='ginga';
 function arteBandeira(){
@@ -1540,6 +1540,13 @@ const CENAS={
   const f=[];for(let k=0;k<4;k++)for(let i=0;i<22;i++)f.push({m:parte(g,esfera(),brilho([0xff4f6d,0xffd23f,0x4dffb0,0x6ab8ff][k]),.05,.05,.05,0,0,0),k,i});
   return t=>f.forEach(({m,k,i})=>{const p=(t*.8+k*.27)%1,a=i*2.39996,b=1-2*(i+.5)/22,r=Math.sqrt(1-b*b),d=p*1.4;
    m.position.set([-1.5,1.4,-.6,.8][k]+Math.cos(a)*r*d,[3,3.4,3.9,2.8][k]+b*d-p*p*.6,Math.sin(a)*r*d);m.scale.set(.07*(1-p),.07*(1-p),.07*(1-p))});
+ },
+ verificado(g){
+  const azul=brilho(0x4aa8ff),claro=brilho(0xdff6ff),partes=[];
+  partes.push(parte(g,caixaG,azul,.16,.16,.09,-.24,1.45,0));partes[0].rotation.z=-.72;
+  partes.push(parte(g,caixaG,claro,.16,.16,.09,.12,1.32,0));partes[1].rotation.z=.8;
+  const aro=aroDeitado(g,azul,.78,1.35,2);aro.rotation.z=Math.PI/2;
+  return t=>{g.position.set(0,1.15+Math.sin(t*3)*.08,.35);g.rotation.y=Math.sin(t*1.5)*.25;aro.rotation.x=Math.PI/2+t*.8;partes.forEach((m,i)=>{m.position.y=(i?1.32:1.45)+Math.sin(t*4+i)*.04})};
  },
  trono(g){
   const ouro=0xe0b02f,v=0x8e1f2b;
