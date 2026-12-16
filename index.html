@@ -1691,7 +1691,7 @@ function emote(id){
  if(id=='despertar'){if(estado=='lobby'||(estado=='jogo'&&noChao(eu)))mudarForma();return}
  if(estado=='lobby')emoteLobby=emoteDe(id).dur;
  else if(estado=='jogo'&&noChao(eu)){emoteT=emoteDe(id).dur;mirando=false}else return;
- emoteAtual=id;if(id=='anjo')tocarCoro();
+ emoteAtual=id;if(id=='anjo')tocarCoro();if(id=='selo'||id=='selo2')sfx('premio',id=='selo2'?1:.6);
 }
 const NOMES_F=['Forma normal','Ninja do Trovão','Modo Fênix'];
 function mudarForma(){
