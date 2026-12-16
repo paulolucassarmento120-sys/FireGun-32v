@@ -1664,6 +1664,8 @@ function posar(g,id){
  if(id=='fogos'){bracos(-2.8+s(t*8)*.25,.35,-2.8-s(t*8)*.25,-.35);g.position.y=base+Math.abs(s(t*5))*.3}
  if(id=='trono'){pernas(-1.5,-.12,-1.5,.12);bracos(-2.5+s(t*3)*.3,.4,-.7,-.15)}
  if(id=='despertar'){const k=Math.min(1,idade*3);bracos(-2.7*k,.35*k,-2.7*k,-.35*k);pernas(0,-.25*k,0,.25*k);g.position.y=base+Math.abs(s(t*16))*.04*k}
+ if(id=='selo'){const k=Math.min(1,idade*3);bracos(-2.9*k+s(t*4)*.12,.25*k,-.25*k,-.12*k);pernas(s(t*5)*.2,-.06,-s(t*5)*.2,.06);g.position.y=base+Math.abs(s(t*5))*.1*k}
+ if(id=='selo2'){const k=Math.min(1,idade*3);bracos(-2.8*k,.7*k,-2.8*k,-.7*k);pernas(0,-.15*k,0,.15*k);g.rotation.y+=Math.sin(t*1.2)*.5;g.position.y=base+(.22+Math.sin(t*4)*.12)*k}
  if(id=='anjo'){const sobe=Math.min(1,idade/2.2),k=sobe*sobe*(3-2*sobe);g.position.y=base+k*1.05+s(t*1.8)*.09*k;bracos(-.35*k,1.15*k,-.35*k,-1.15*k);pernas(.12*k,-.05,.3*k,.05)}
  const c=u.cenas&&u.cenas[id];if(c)c.anima(t,idade);
 }
@@ -1686,13 +1688,14 @@ function emote(id){
  sincSelos();
  if(!carteira.emotes[id])return;
  $('roda').hidden=true;
- if(id=='despertar'){if(estado=='lobby'||(estado=='jogo'&&eu.y<=0))mudarForma();return}
+ if(id=='despertar'){if(estado=='lobby'||(estado=='jogo'&&noChao(eu)))mudarForma();return}
  if(estado=='lobby')emoteLobby=emoteDe(id).dur;
- else if(estado=='jogo'&&eu.y<=0){emoteT=emoteDe(id).dur;mirando=false}else return;
+ else if(estado=='jogo'&&noChao(eu)){emoteT=emoteDe(id).dur;mirando=false}else return;
  emoteAtual=id;if(id=='anjo')tocarCoro();
 }
 const NOMES_F=['Forma normal','Ninja do Trovão','Modo Fênix'];
 function mudarForma(){
+ if(estado=='jogo'&&!noChao(eu))return;
  forma=(forma+1)%3;emoteAtual='despertar';
  if(estado=='lobby'){vestir();emoteLobby=2.4}
  else if(estado=='jogo'){const o=eu.m,m=meuBoneco();mundo.add(m);sombra(m,0,0,.5,.025);mundo.remove(o);eu.m=m;emoteT=2.4;mirando=false}
